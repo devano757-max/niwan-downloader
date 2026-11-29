@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17152f">
+  <meta name="description" content="NIWAN DOWNLOADER - alat sederhana untuk menganalisis tautan dan mengunduh media langsung yang diizinkan.">
+  <title>NIWAN DOWNLOADER</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="NIWAN DOWNLOADER Beranda">
+        <span class="brand-icon" aria-hidden="true">N</span>
+        <span class="brand-copy">
+          <strong>NIWAN DOWNLOADER</strong>
+          <small>MEDIA TOOL</small>
+        </span>
+      </a>
+      <span class="server-status" id="server-status"><i></i><span>Memeriksa server</span></span>
+    </header>
+    <nav class="site-nav" aria-label="Navigasi utama">
+      <a href="/">Beranda</a><a href="/panduan.html">Panduan</a>
+      <a href="/tentang.html">Tentang</a><a href="/privasi.html">Privasi</a>
+      <a href="/ketentuan.html">Ketentuan</a><a href="/hak-cipta.html">Hak Cipta</a>
+      <a href="/kontak.html">Kontak</a>
+    </nav>
+
+    <main>
+      <section class="hero" aria-labelledby="main-title">
+        <div class="hero-content">
+          <p class="eyebrow">SEDERHANA · CEPAT · MUDAH</p>
+          <h1 id="main-title">Unduh media favoritmu</h1>
+          <p class="subtitle">Tempel tautan, periksa sumbernya, lalu pilih tindakan yang tersedia.</p>
+
+          <form id="url-form" novalidate>
+            <label class="sr-only" for="url">Tautan media</label>
+            <div class="url-field">
+              <input id="url" name="url" type="url" inputmode="url" autocomplete="url"
+                placeholder="Tempel tautan video atau audio di sini..." maxlength="4096">
+              <button class="paste-button" type="button" id="paste-button">
+                <span aria-hidden="true">▣</span> Tempel
+              </button>
+            </div>
+            <div class="form-actions">
+              <button class="button button-light" type="button" id="clear-button">Hapus</button>
+              <button class="button button-primary" type="button" id="analyze-button">Analisis URL</button>
+            </div>
+          </form>
+
+          <div class="result" id="result" role="status" aria-live="polite">
+            <span class="result-mark" aria-hidden="true">i</span>
+            <span id="result-message">Masukkan tautan untuk memulai.</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="download-section" aria-labelledby="download-title">
+        <div class="section-heading">
+          <h2 id="download-title">Pilihan unduhan</h2>
+          <p>Pilih sesuai jenis file yang memang tersedia dari sumber.</p>
+        </div>
+        <div class="download-options">
+          <article class="option-card">
+            <div class="option-icon">↓</div>
+            <div class="option-copy">
+              <h3>Standard</h3>
+              <p>Unduh file video atau audio langsung yang didukung.</p>
+            </div>
+            <button class="option-button" type="button" data-download="standard">Pilih</button>
+          </article>
+          <article class="option-card">
+            <div class="option-icon">♫</div>
+            <div class="option-copy">
+              <h3>MP3</h3>
+              <p>Untuk tautan file audio langsung. Konversi video ke MP3 belum tersedia.</p>
+            </div>
+            <button class="option-button" type="button" data-download="mp3">Pilih</button>
+          </article>
+          <article class="option-card">
+            <div class="option-icon">HD</div>
+            <div class="option-copy">
+              <h3>HD</h3>
+              <p>Kualitas mengikuti file sumber. Pemilihan resolusi belum tersedia.</p>
+            </div>
+            <button class="option-button" type="button" data-download="hd">Pilih</button>
+          </article>
+        </div>
+        <p class="download-note">Pilihan MP3 dan HD belum melakukan konversi atau peningkatan kualitas. Saat ini ketiganya hanya memproses file langsung yang didukung server.</p>
+      </section>
+
+      <section class="platform-section" aria-labelledby="platform-title">
+        <div class="section-heading">
+          <h2 id="platform-title">Platform yang dikenali</h2>
+          <p>Analisis domain tersedia; ekstraksi dari halaman sosial tidak diaktifkan.</p>
+        </div>
+        <div class="platform-grid">
+          <div class="platform-item"><span class="platform-symbol tiktok">♪</span><span>TikTok</span></div>
+          <div class="platform-item"><span class="platform-symbol instagram">◎</span><span>Instagram</span></div>
+          <div class="platform-item"><span class="platform-symbol facebook">f</span><span>Facebook</span></div>
+          <div class="platform-item"><span class="platform-symbol youtube">▶</span><span>YouTube</span></div>
+        </div>
+      </section>
+
+      <section class="how-section">
+        <h2>Informasi dan panduan</h2>
+        <p class="section-heading">Pelajari cara memeriksa tautan, memahami batasan pengunduhan, dan menggunakan media secara bertanggung jawab.</p>
+        <div class="info-links">
+          <a href="/panduan.html">Baca panduan penggunaan</a>
+          <a href="/hak-cipta.html">Hak cipta dan pelaporan</a>
+          <a href="/tentang.html">Tentang layanan</a>
+        </div>
+      </section>
+
+      <section class="how-section">
+        <h2>Cara menggunakan</h2>
+        <ol class="steps">
+          <li><span>1</span><div><strong>Salin tautan</strong><p>Salin alamat media yang ingin diperiksa.</p></div></li>
+          <li><span>2</span><div><strong>Tempel dan analisis</strong><p>Masukkan tautan lalu tekan Analisis URL untuk mengenali sumbernya.</p></div></li>
+          <li><span>3</span><div><strong>Mulai unduhan yang didukung</strong><p>Unduh hanya file langsung yang tersedia secara publik dan boleh kamu simpan.</p></div></li>
+        </ol>
+      </section>
+    </main>
+
+    <footer>
+      <strong>NIWAN DOWNLOADER</strong>
+      <p>Gunakan hanya media yang kamu miliki atau yang kamu punya izin untuk unduh.</p>
+      <div class="footer-links">
+        <a href="/tentang.html">Tentang</a><a href="/privasi.html">Privasi</a>
+        <a href="/ketentuan.html">Ketentuan</a><a href="/hak-cipta.html">Hak Cipta</a><a href="/kontak.html">Kontak</a>
+      </div>
+      <small>Versi 0.5 · Berjalan secara lokal di perangkat ini</small>
+    </footer>
+  </div>
+  <script src="/app.js" defer></script>
+</body>
+</html>
