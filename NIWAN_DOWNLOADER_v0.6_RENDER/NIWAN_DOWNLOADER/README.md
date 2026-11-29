@@ -1,4 +1,4 @@
-# NIWAN DOWNLOADER v0.6
+# NIWAN DOWNLOADER v0.7
 
 Website downloader lokal dengan antarmuka responsif berbahasa Indonesia. Backend menggunakan Python standard library sehingga tidak memerlukan `pip install`.
 
@@ -47,15 +47,20 @@ Fitur lanjutan tersebut membutuhkan sumber/API yang sah, layanan konversi yang s
 
 ## Keamanan
 
-- Server hanya bind ke `127.0.0.1`, bukan terbuka ke jaringan publik.
+- Server memakai `HOST` dan `PORT` dari lingkungan hosting; default lokal tetap `127.0.0.1:8765`.
 - Hanya HTTP/HTTPS pada port standar yang diterima.
-- Host lokal dan alamat IP nonpublik ditolak sebagai perlindungan SSRF dasar.
+- Semua jawaban DNS diperiksa; jika satu alamat saja privat/lokal, URL ditolak.
+- Koneksi keluar memakai IP yang sudah diperiksa (IP pinning), dengan validasi sertifikat TLS dan SNI hostname.
+- Proxy lingkungan dinonaktifkan untuk koneksi unduhan agar tidak melewati pemeriksaan IP.
 - Redirect HTTP ditolak.
-- Hanya MIME audio/video yang diterima.
-- Ukuran unduhan dibatasi 200 MB.
+- Hanya MIME audio/video yang diterima dan ukuran dibatasi 200 MB.
+- Permintaan API dibatasi 30 per menit per alamat klien.
+- Maksimal dua unduhan bersamaan dan 32 handler/koneksi aktif.
+- Waktu tunggu koneksi masuk 10 detik dan koneksi sumber 15 detik.
+- File hasil yang lebih lama dari 30 menit dibersihkan; penyimpanan hasil dibatasi sekitar 450 MB.
 - Nama file dibersihkan dan file baru dibuat tanpa menimpa file sebelumnya.
 
-Catatan: validasi DNS/IP ini merupakan perlindungan dasar untuk aplikasi lokal, bukan jaminan keamanan yang cukup untuk layanan publik berhadapan dengan internet. Deployment publik memerlukan kontrol SSRF tingkat produksi, pembatasan laju, isolasi proses, pemantauan, dan peninjauan keamanan.
+Catatan penting: kontrol ini mengurangi risiko umum, tetapi bukan sertifikasi keamanan atau jaminan tahan serangan. Render Free memakai penyimpanan sementara yang dapat hilang saat layanan dimulai ulang dan memiliki keterbatasan sumber daya. Untuk layanan produksi tetap diperlukan pemantauan, pengujian keamanan independen, kebijakan penggunaan, serta perlindungan tambahan di tingkat infrastruktur.
 
 ## Endpoint API
 
@@ -112,8 +117,8 @@ Jalankan:
 py -3 -m unittest discover -s tests -v
 ```
 
-Pengujian ini memeriksa pengenalan platform, 8 contoh tautan dari empat platform melalui endpoint analisis lokal, penolakan 4 percobaan unduhan halaman platform, halaman informasi, validasi URL, batasan jaringan privat, dan sanitasi nama file. Pengujian otomatis bukan pengganti uji browser langsung pada semua perangkat.
+Pengujian ini memeriksa pengenalan platform, contoh tautan dari empat platform, penolakan unduhan halaman platform, halaman informasi, validasi URL, penolakan DNS campuran publik/privat, pembatasan laju, pembersihan file lama, dan sanitasi nama file. Pengujian otomatis bukan pengganti uji browser langsung maupun audit keamanan independen.
 
 ## Catatan versi
 
-v0.6 menambahkan konfigurasi Render, dukungan HOST/PORT dari lingkungan hosting, dan tautan unduhan hasil yang dapat diakses melalui server. Kontrak dua endpoint utama tetap dipertahankan.
+v0.7 menambahkan koneksi IP-pinned untuk mitigasi DNS rebinding, pembatasan laju dan konkurensi, batas handler aktif, timeout koneksi, serta pembersihan penyimpanan sementara. Kontrak dua endpoint utama tetap dipertahankan.

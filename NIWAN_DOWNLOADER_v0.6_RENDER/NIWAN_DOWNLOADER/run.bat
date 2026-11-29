@@ -1,8 +1,8 @@
 @echo off
 cd /d "%~dp0"
-title NIWAN DOWNLOADER v0.5
+title NIWAN DOWNLOADER v0.7
 echo ==========================================
-echo       NIWAN DOWNLOADER v0.5
+echo       NIWAN DOWNLOADER v0.7
 echo ==========================================
 echo.
 where py >nul 2>nul

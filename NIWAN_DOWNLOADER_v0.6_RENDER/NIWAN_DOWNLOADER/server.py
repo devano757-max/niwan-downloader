@@ -7,6 +7,11 @@ Catatan:
 - Tidak ada bypass DRM, login, paywall, atau pembatasan akses.
 """
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from http.client import HTTPConnection, HTTPSConnection
+from collections import defaultdict, deque
+from threading import BoundedSemaphore, Lock
+from time import monotonic, time
+import ssl
 from urllib.parse import urlparse, unquote
 from pathlib import Path
 import ipaddress
@@ -29,7 +34,15 @@ HOST = os.environ.get("HOST", "127.0.0.1")
 PORT = int(os.environ.get("PORT", "8765"))
 MAX_BYTES = 200 * 1024 * 1024
 MAX_REQUEST_BYTES = 16 * 1024
-NETWORK_TIMEOUT = 20
+NETWORK_TIMEOUT = 15
+MAX_CONCURRENT_DOWNLOADS = 2
+MAX_REQUESTS_PER_MINUTE = 30
+DOWNLOAD_TTL_SECONDS = 30 * 60
+MAX_STORAGE_BYTES = 450 * 1024 * 1024
+DOWNLOAD_SLOTS = BoundedSemaphore(MAX_CONCURRENT_DOWNLOADS)
+RATE_LOCK = Lock()
+RATE_BUCKETS = defaultdict(deque)
+RATE_BUCKET_LIMIT = 10000
 MEDIA_PREFIXES = ("video/", "audio/")
 PLATFORMS = {
     "tiktok.com": "TikTok",
@@ -75,39 +88,145 @@ def validate_http_url(url):
     return parsed
 
 
-def validate_public_url(url):
-    """Validasi URL HTTP(S), port standar, dan alamat IP publik."""
+def resolve_public_addresses(url):
+    """Resolve sekali, tolak semua jawaban nonpublik, lalu kembalikan IP untuk dipin."""
     parsed = validate_http_url(url)
-    host = parsed.hostname.lower().rstrip(".")
-    port = parsed.port
-    expected_port = 443 if parsed.scheme.lower() == "https" else 80
-
+    host = parsed.hostname.rstrip(".").lower()
+    port = parsed.port or (443 if parsed.scheme.lower() == "https" else 80)
     try:
-        records = socket.getaddrinfo(host, port or expected_port, type=socket.SOCK_STREAM)
+        records = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
     except socket.gaierror:
         raise ValueError("Alamat host tidak dapat ditemukan.")
-
-    if not records:
-        raise ValueError("Alamat host tidak memiliki alamat jaringan yang valid.")
-
+    addresses = []
     for record in records:
         try:
             address = ipaddress.ip_address(record[4][0])
-        except ValueError:
+        except (ValueError, IndexError):
             raise ValueError("Alamat jaringan tidak valid.")
         if not address.is_global:
             raise ValueError("Alamat jaringan privat atau lokal tidak diizinkan.")
+        if str(address) not in addresses:
+            addresses.append(str(address))
+    if not addresses:
+        raise ValueError("Alamat host tidak memiliki alamat jaringan yang valid.")
+    return parsed, addresses
 
+
+def validate_public_url(url):
+    """Kompatibilitas validasi: URL diterima hanya jika seluruh DNS answer publik."""
+    parsed, _ = resolve_public_addresses(url)
     return parsed
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
-    """Menolak redirect agar URL tujuan tidak dapat mengganti host secara diam-diam."""
+    """Menolak redirect agar host tujuan tidak dapat berubah diam-diam."""
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         return None
 
 
-HTTP_OPENER = urllib.request.build_opener(NoRedirect)
+class PinnedHTTPConnection(HTTPConnection):
+    def __init__(self, host, timeout=NETWORK_TIMEOUT, connect_ip=None, **kwargs):
+        super().__init__(host, timeout=timeout, **kwargs)
+        self.connect_ip = connect_ip
+
+    def connect(self):
+        self.sock = socket.create_connection((self.connect_ip, self.port), self.timeout)
+
+
+class PinnedHTTPSConnection(HTTPSConnection):
+    def __init__(self, host, timeout=NETWORK_TIMEOUT, connect_ip=None, **kwargs):
+        super().__init__(host, timeout=timeout, **kwargs)
+        self.connect_ip = connect_ip
+
+    def connect(self):
+        raw_sock = socket.create_connection((self.connect_ip, self.port), self.timeout)
+        context = ssl.create_default_context()
+        try:
+            self.sock = context.wrap_socket(raw_sock, server_hostname=self.host)
+        except Exception:
+            raw_sock.close()
+            raise
+
+
+class PinnedHTTPHandler(urllib.request.HTTPHandler):
+    def __init__(self, connect_ip):
+        super().__init__()
+        self.connect_ip = connect_ip
+
+    def http_open(self, req):
+        return self.do_open(lambda host, **kw: PinnedHTTPConnection(
+            host, connect_ip=self.connect_ip, **kw), req)
+
+
+class PinnedHTTPSHandler(urllib.request.HTTPSHandler):
+    def __init__(self, connect_ip):
+        super().__init__()
+        self.connect_ip = connect_ip
+
+    def https_open(self, req):
+        return self.do_open(lambda host, **kw: PinnedHTTPSConnection(
+            host, connect_ip=self.connect_ip, **kw), req)
+
+
+def open_pinned_url(url, timeout=NETWORK_TIMEOUT):
+    """Koneksi memakai IP yang sudah divalidasi; DNS tidak di-resolve ulang saat connect."""
+    parsed, addresses = resolve_public_addresses(url)
+    ip = addresses[0]
+    handlers = [urllib.request.ProxyHandler({}), NoRedirect()]
+    if parsed.scheme.lower() == "https":
+        handlers.append(PinnedHTTPSHandler(ip))
+    else:
+        handlers.append(PinnedHTTPHandler(ip))
+    opener = urllib.request.build_opener(*handlers)
+    request = urllib.request.Request(
+        url,
+        headers={"User-Agent": "NIWAN-Downloader/0.7", "Accept": "audio/*,video/*"},
+        method="GET",
+    )
+    return opener.open(request, timeout=timeout)
+
+
+def client_is_rate_limited(client_ip):
+    now = monotonic()
+    with RATE_LOCK:
+        bucket = RATE_BUCKETS[client_ip]
+        while bucket and now - bucket[0] >= 60:
+            bucket.popleft()
+        if len(bucket) >= MAX_REQUESTS_PER_MINUTE:
+            return True
+        bucket.append(now)
+        if len(RATE_BUCKETS) > RATE_BUCKET_LIMIT:
+            stale = [key for key, values in RATE_BUCKETS.items()
+                     if not values or now - values[-1] >= 60]
+            for key in stale:
+                RATE_BUCKETS.pop(key, None)
+        return False
+
+
+def cleanup_downloads():
+    """Hapus unduhan lama dan batasi total penyimpanan sementara."""
+    now = time()
+    files = []
+    for item in DOWNLOADS.iterdir():
+        if not item.is_file():
+            continue
+        try:
+            stat = item.stat()
+            if now - stat.st_mtime > DOWNLOAD_TTL_SECONDS:
+                item.unlink(missing_ok=True)
+            else:
+                files.append((stat.st_mtime, item, stat.st_size))
+        except OSError:
+            continue
+    total = sum(size for _, _, size in files)
+    for _, item, size in sorted(files):
+        if total <= MAX_STORAGE_BYTES:
+            break
+        try:
+            item.unlink(missing_ok=True)
+            total -= size
+        except OSError:
+            pass
 
 
 def safe_filename(url, content_type):
@@ -121,6 +240,10 @@ def safe_filename(url, content_type):
 
 
 class Handler(SimpleHTTPRequestHandler):
+    def setup(self):
+        super().setup()
+        self.connection.settimeout(10)
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(STATIC), **kwargs)
 
@@ -184,7 +307,7 @@ class Handler(SimpleHTTPRequestHandler):
             return self.send_json(200, {
                 "status": "online",
                 "service": "NIWAN DOWNLOADER",
-                "version": "0.6",
+                "version": "0.7",
                 "download_limit_mb": MAX_BYTES // (1024 * 1024),
             })
         return super().do_GET()
@@ -193,7 +316,17 @@ class Handler(SimpleHTTPRequestHandler):
         if self.path not in ("/api/analyze", "/api/download"):
             return self.send_json(404, {"error": "Endpoint tidak ditemukan."})
 
+        client_ip = self.client_address[0]
+        if client_is_rate_limited(client_ip):
+            return self.send_json(429, {"error": "Terlalu banyak permintaan. Coba lagi sekitar satu menit."})
+
+        if self.path == "/api/download":
+            if not DOWNLOAD_SLOTS.acquire(blocking=False):
+                return self.send_json(503, {"error": "Server sedang memproses unduhan lain. Coba lagi sebentar."})
+
         try:
+            if self.path == "/api/download":
+                cleanup_downloads()
             payload = self.read_payload()
             url = str(payload.get("url", "")).strip()
             parsed = validate_http_url(url)
@@ -229,15 +362,9 @@ class Handler(SimpleHTTPRequestHandler):
                     )
                 })
 
-            # Resolve and validate public IPs only for direct-file download requests.
-            parsed = validate_public_url(url)
-            request = urllib.request.Request(
-                url,
-                headers={"User-Agent": "NIWAN-Downloader/0.5", "Accept": "audio/*,video/*"},
-                method="GET",
-            )
+            # DNS diperiksa dan IP yang sama dipakai saat koneksi untuk mencegah DNS rebinding.
             try:
-                response = HTTP_OPENER.open(request, timeout=NETWORK_TIMEOUT)
+                response = open_pinned_url(url, timeout=NETWORK_TIMEOUT)
             except urllib.error.HTTPError as exc:
                 if 300 <= exc.code < 400:
                     return self.send_json(400, {
@@ -249,7 +376,7 @@ class Handler(SimpleHTTPRequestHandler):
 
             with response:
                 final_url = response.geturl()
-                final_parsed = validate_public_url(final_url)
+                final_parsed = validate_http_url(final_url)
                 if platform_for(final_parsed.hostname):
                     return self.send_json(400, {"error": "Pengalihan ke platform sosial tidak didukung."})
 
@@ -313,15 +440,41 @@ class Handler(SimpleHTTPRequestHandler):
             return self.send_json(500, {
                 "error": "Terjadi kesalahan saat memproses permintaan. Periksa terminal server untuk diagnosis."
             })
+        finally:
+            if self.path == "/api/download":
+                DOWNLOAD_SLOTS.release()
 
     def log_message(self, fmt, *args):
         print("[NIWAN]", fmt % args)
 
 
+class LimitedThreadingHTTPServer(ThreadingHTTPServer):
+    """Membatasi jumlah koneksi/handler aktif agar thread tidak tumbuh tanpa batas."""
+    def __init__(self, *args, max_workers=32, **kwargs):
+        self._worker_slots = BoundedSemaphore(max_workers)
+        super().__init__(*args, **kwargs)
+
+    def process_request(self, request, client_address):
+        if not self._worker_slots.acquire(blocking=False):
+            self.shutdown_request(request)
+            return
+        try:
+            super().process_request(request, client_address)
+        except Exception:
+            self._worker_slots.release()
+            raise
+
+    def process_request_thread(self, request, client_address):
+        try:
+            super().process_request_thread(request, client_address)
+        finally:
+            self._worker_slots.release()
+
+
 def main():
-    server = ThreadingHTTPServer((HOST, PORT), Handler)
+    server = LimitedThreadingHTTPServer((HOST, PORT), Handler)
     server.daemon_threads = True
-    print(f"NIWAN DOWNLOADER v0.6 berjalan pada {HOST}:{PORT}")
+    print(f"NIWAN DOWNLOADER v0.7 berjalan pada {HOST}:{PORT}")
     print("Folder hasil unduhan: downloads/")
     print("Tekan Ctrl+C untuk menghentikan server.")
     try:

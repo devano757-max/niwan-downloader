@@ -77,6 +77,41 @@ class UrlValidationTests(unittest.TestCase):
         self.assertEqual(parsed.hostname, "example.test")
 
 
+
+    @patch("server.socket.getaddrinfo")
+    def test_rejects_mixed_public_and_private_dns_answers(self, mocked_dns):
+        mocked_dns.return_value = [
+            (2, 1, 6, "", ("93.184.216.34", 0)),
+            (2, 1, 6, "", ("127.0.0.1", 0)),
+        ]
+        with self.assertRaises(ValueError):
+            server.resolve_public_addresses("https://example.test/media.mp4")
+
+    def test_rate_limiter_blocks_after_configured_limit(self):
+        client = "test-client-rate-limit"
+        for _ in range(server.MAX_REQUESTS_PER_MINUTE):
+            self.assertFalse(server.client_is_rate_limited(client))
+        self.assertTrue(server.client_is_rate_limited(client))
+        server.RATE_BUCKETS.pop(client, None)
+
+    def test_cleanup_removes_expired_downloads_only(self):
+        server.DOWNLOADS.mkdir(exist_ok=True)
+        fresh = server.DOWNLOADS / "fresh_test_file.mp4"
+        old = server.DOWNLOADS / "old_test_file.mp4"
+        fresh.write_bytes(b"fresh")
+        old.write_bytes(b"old")
+        import os, time
+        old_time = time.time() - server.DOWNLOAD_TTL_SECONDS - 10
+        os.utime(old, (old_time, old_time))
+        try:
+            server.cleanup_downloads()
+            self.assertTrue(fresh.exists())
+            self.assertFalse(old.exists())
+        finally:
+            fresh.unlink(missing_ok=True)
+            old.unlink(missing_ok=True)
+
+
 class FilenameTests(unittest.TestCase):
     def test_sanitizes_filename(self):
         stem, extension = server.safe_filename(
@@ -212,10 +247,10 @@ class PublicPagesTests(unittest.TestCase):
         finally:
             sample.unlink(missing_ok=True)
 
-    def test_health_reports_version_06(self):
+    def test_health_reports_version_07(self):
         with urlopen(self.base_url + "/api/health", timeout=3) as response:
             payload = json.loads(response.read().decode("utf-8"))
-        self.assertEqual(payload["version"], "0.6")
+        self.assertEqual(payload["version"], "0.7")
         self.assertEqual(payload["status"], "online")
 
 

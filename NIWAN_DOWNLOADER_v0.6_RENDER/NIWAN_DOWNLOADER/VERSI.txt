@@ -1,2 +1,2 @@
-NIWAN DOWNLOADER v0.6
-Disiapkan untuk uji coba hosting Render Free.
+NIWAN DOWNLOADER v0.7
+Disiapkan untuk uji coba hosting Render Free dengan perlindungan dasar tambahan.
