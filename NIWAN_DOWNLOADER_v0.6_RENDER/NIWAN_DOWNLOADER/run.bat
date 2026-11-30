@@ -5,6 +5,8 @@ echo ==========================================
 echo       NIWAN DOWNLOADER v0.7
 echo ==========================================
 echo.
+set "HOST=127.0.0.1"
+set "PORT=8765"
 where py >nul 2>nul
 if errorlevel 1 (
   echo Python Launcher tidak ditemukan.

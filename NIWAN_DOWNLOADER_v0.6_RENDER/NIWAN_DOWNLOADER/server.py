@@ -42,6 +42,12 @@ MAX_STORAGE_BYTES = 450 * 1024 * 1024
 DOWNLOAD_SLOTS = BoundedSemaphore(MAX_CONCURRENT_DOWNLOADS)
 RATE_LOCK = Lock()
 RATE_BUCKETS = defaultdict(deque)
+
+# Pengelolaan kapasitas penyimpanan dan berkas yang sedang diproses.
+STORAGE_LOCK = Lock()
+RESERVED_STORAGE_BYTES = 0
+ACTIVE_TEMP_FILES = set()
+ACTIVE_DOWNLOAD_FILES = defaultdict(int)
 RATE_BUCKET_LIMIT = 10000
 MEDIA_PREFIXES = ("video/", "audio/")
 PLATFORMS = {
@@ -189,44 +195,127 @@ def open_pinned_url(url, timeout=NETWORK_TIMEOUT):
 def client_is_rate_limited(client_ip):
     now = monotonic()
     with RATE_LOCK:
-        bucket = RATE_BUCKETS[client_ip]
+        bucket = RATE_BUCKETS.get(client_ip)
+
+        if bucket is None:
+            if len(RATE_BUCKETS) >= RATE_BUCKET_LIMIT:
+                stale = [
+                    key for key, values in RATE_BUCKETS.items()
+                    if not values or now - values[-1] >= 60
+                ]
+                for key in stale:
+                    RATE_BUCKETS.pop(key, None)
+
+                if len(RATE_BUCKETS) >= RATE_BUCKET_LIMIT:
+                    return True
+
+            bucket = deque()
+            RATE_BUCKETS[client_ip] = bucket
+
         while bucket and now - bucket[0] >= 60:
             bucket.popleft()
+
         if len(bucket) >= MAX_REQUESTS_PER_MINUTE:
             return True
+
         bucket.append(now)
-        if len(RATE_BUCKETS) > RATE_BUCKET_LIMIT:
-            stale = [key for key, values in RATE_BUCKETS.items()
-                     if not values or now - values[-1] >= 60]
-            for key in stale:
-                RATE_BUCKETS.pop(key, None)
         return False
 
 
-def cleanup_downloads():
-    """Hapus unduhan lama dan batasi total penyimpanan sementara."""
+def _cleanup_downloads_locked():
+    """Pembersihan internal; pemanggil wajib memegang STORAGE_LOCK."""
     now = time()
     files = []
+
     for item in DOWNLOADS.iterdir():
         if not item.is_file():
             continue
+
         try:
             stat = item.stat()
-            if now - stat.st_mtime > DOWNLOAD_TTL_SECONDS:
-                item.unlink(missing_ok=True)
-            else:
-                files.append((stat.st_mtime, item, stat.st_size))
+            age = now - stat.st_mtime
+
+            if item.suffix == ".part":
+                if item not in ACTIVE_TEMP_FILES and age > DOWNLOAD_TTL_SECONDS:
+                    item.unlink(missing_ok=True)
+                continue
+
+            if age > DOWNLOAD_TTL_SECONDS:
+                if ACTIVE_DOWNLOAD_FILES.get(item, 0) == 0:
+                    item.unlink(missing_ok=True)
+                    continue
+
+            files.append((stat.st_mtime, item, stat.st_size))
         except OSError:
             continue
+
     total = sum(size for _, _, size in files)
+
     for _, item, size in sorted(files):
         if total <= MAX_STORAGE_BYTES:
             break
+        if ACTIVE_DOWNLOAD_FILES.get(item, 0) > 0:
+            continue
         try:
             item.unlink(missing_ok=True)
             total -= size
         except OSError:
             pass
+
+
+def cleanup_downloads():
+    """Hapus unduhan kedaluwarsa tanpa mengganggu berkas yang aktif."""
+    with STORAGE_LOCK:
+        _cleanup_downloads_locked()
+
+
+def reserve_download_space(amount):
+    """Pesan kapasitas sebelum unduhan dimulai."""
+    global RESERVED_STORAGE_BYTES
+
+    if amount <= 0 or amount > MAX_STORAGE_BYTES:
+        return False
+
+    with STORAGE_LOCK:
+        _cleanup_downloads_locked()
+
+        files = []
+        for item in DOWNLOADS.iterdir():
+            if not item.is_file() or item.suffix == ".part":
+                continue
+            try:
+                stat = item.stat()
+                files.append((stat.st_mtime, item, stat.st_size))
+            except OSError:
+                continue
+
+        total = sum(size for _, _, size in files)
+        required = amount + RESERVED_STORAGE_BYTES
+
+        for _, item, size in sorted(files):
+            if total + required <= MAX_STORAGE_BYTES:
+                break
+            if ACTIVE_DOWNLOAD_FILES.get(item, 0) > 0:
+                continue
+            try:
+                item.unlink(missing_ok=True)
+                total -= size
+            except OSError:
+                pass
+
+        if total + required > MAX_STORAGE_BYTES:
+            return False
+
+        RESERVED_STORAGE_BYTES += amount
+        return True
+
+
+def release_download_space(amount):
+    """Lepaskan kapasitas yang sebelumnya dipesan."""
+    global RESERVED_STORAGE_BYTES
+
+    with STORAGE_LOCK:
+        RESERVED_STORAGE_BYTES = max(0, RESERVED_STORAGE_BYTES - amount)
 
 
 def safe_filename(url, content_type):
@@ -252,6 +341,7 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
         self.send_header("X-Frame-Options", "DENY")
         self.send_header("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+        self.send_header("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'")
         self.send_header("Cache-Control", "no-store")
         super().end_headers()
 
@@ -275,8 +365,12 @@ class Handler(SimpleHTTPRequestHandler):
             raise OverflowError("Permintaan terlalu besar.")
         if "application/json" not in self.headers.get("Content-Type", "").lower():
             raise ValueError("Format permintaan harus JSON.")
+        raw = self.rfile.read(length)
+        if len(raw) != length:
+            raise ValueError("Data permintaan tidak lengkap.")
+
         try:
-            payload = json.loads(self.rfile.read(length).decode("utf-8"))
+            payload = json.loads(raw.decode("utf-8"))
         except (UnicodeDecodeError, json.JSONDecodeError):
             raise ValueError("Data JSON tidak valid.")
         if not isinstance(payload, dict):
@@ -291,17 +385,48 @@ class Handler(SimpleHTTPRequestHandler):
             if not re.fullmatch(r"[A-Za-z0-9_-]+\.[A-Za-z0-9]{1,8}", name):
                 return self.send_json(404, {"error": "Berkas tidak ditemukan."})
             target = DOWNLOADS / name
-            if not target.is_file():
-                return self.send_json(404, {"error": "Berkas tidak ditemukan atau penyimpanan hosting telah dibersihkan."})
-            content_type = mimetypes.guess_type(target.name)[0] or "application/octet-stream"
-            self.send_response(200)
-            self.send_header("Content-Type", content_type)
-            self.send_header("Content-Length", str(target.stat().st_size))
-            self.send_header("Content-Disposition", f'attachment; filename="{target.name}"')
-            self.end_headers()
-            with target.open("rb") as file:
-                while chunk := file.read(64 * 1024):
-                    self.wfile.write(chunk)
+
+            with STORAGE_LOCK:
+                if not target.is_file():
+                    return self.send_json(404, {"error": "Berkas tidak ditemukan atau penyimpanan hosting telah dibersihkan."})
+                ACTIVE_DOWNLOAD_FILES[target] += 1
+
+            try:
+                file = target.open("rb")
+            except OSError:
+                with STORAGE_LOCK:
+                    active_count = ACTIVE_DOWNLOAD_FILES.get(target, 0) - 1
+                    if active_count > 0:
+                        ACTIVE_DOWNLOAD_FILES[target] = active_count
+                    else:
+                        ACTIVE_DOWNLOAD_FILES.pop(target, None)
+                return self.send_json(500, {"error": "Berkas tidak dapat dibuka oleh server."})
+
+            try:
+                with file:
+                    try:
+                        file.seek(0, 2)
+                        file_size = file.tell()
+                        file.seek(0)
+                    except OSError:
+                        return self.send_json(500, {"error": "Berkas gagal dibaca oleh server."})
+
+                    content_type = mimetypes.guess_type(target.name)[0] or "application/octet-stream"
+                    self.send_response(200)
+                    self.send_header("Content-Type", content_type)
+                    self.send_header("Content-Length", str(file_size))
+                    self.send_header("Content-Disposition", f'attachment; filename="{target.name}"')
+                    self.end_headers()
+
+                    while chunk := file.read(64 * 1024):
+                        self.wfile.write(chunk)
+            finally:
+                with STORAGE_LOCK:
+                    active_count = ACTIVE_DOWNLOAD_FILES.get(target, 0) - 1
+                    if active_count > 0:
+                        ACTIVE_DOWNLOAD_FILES[target] = active_count
+                    else:
+                        ACTIVE_DOWNLOAD_FILES.pop(target, None)
             return
         if request_path == "/api/health":
             return self.send_json(200, {
@@ -323,6 +448,9 @@ class Handler(SimpleHTTPRequestHandler):
         if self.path == "/api/download":
             if not DOWNLOAD_SLOTS.acquire(blocking=False):
                 return self.send_json(503, {"error": "Server sedang memproses unduhan lain. Coba lagi sebentar."})
+
+        reserved_amount = 0
+        temporary_path = None
 
         try:
             if self.path == "/api/download":
@@ -387,15 +515,25 @@ class Handler(SimpleHTTPRequestHandler):
                     })
 
                 declared_length = response.headers.get("Content-Length")
-                if declared_length:
+                if declared_length is not None:
                     try:
-                        if int(declared_length) > MAX_BYTES:
+                        declared_size = int(declared_length)
+                        if declared_size < 0:
+                            return self.send_json(502, {"error": "Ukuran file dari server sumber tidak valid."})
+                        if declared_size > MAX_BYTES:
                             return self.send_json(413, {"error": "File melebihi batas 200 MB."})
                     except ValueError:
                         return self.send_json(502, {"error": "Ukuran file dari server sumber tidak valid."})
 
+                # Pesan kapasitas maksimum agar sumber tidak dapat melewati
+                # batas penyimpanan dengan memberikan Content-Length palsu.
+                if not reserve_download_space(MAX_BYTES):
+                    return self.send_json(507, {
+                        "error": "Penyimpanan sementara tidak mencukupi. Coba lagi setelah beberapa unduhan dibersihkan."
+                    })
+                reserved_amount = MAX_BYTES
+
                 stem, extension = safe_filename(final_url, content_type)
-                temporary_path = None
                 total = 0
                 try:
                     with tempfile.NamedTemporaryFile(
@@ -403,6 +541,9 @@ class Handler(SimpleHTTPRequestHandler):
                         dir=DOWNLOADS, delete=False
                     ) as temporary_file:
                         temporary_path = Path(temporary_file.name)
+                        with STORAGE_LOCK:
+                            ACTIVE_TEMP_FILES.add(temporary_path)
+
                         while True:
                             chunk = response.read(64 * 1024)
                             if not chunk:
@@ -416,8 +557,11 @@ class Handler(SimpleHTTPRequestHandler):
 
                     while True:
                         output = DOWNLOADS / f"{stem}_{secrets.token_hex(4)}{extension}"
-                        if not output.exists():
+                        with STORAGE_LOCK:
+                            if output.exists():
+                                continue
                             temporary_path.replace(output)
+                            ACTIVE_TEMP_FILES.discard(temporary_path)
                             break
                 except Exception:
                     if temporary_path is not None:
@@ -441,8 +585,22 @@ class Handler(SimpleHTTPRequestHandler):
                 "error": "Terjadi kesalahan saat memproses permintaan. Periksa terminal server untuk diagnosis."
             })
         finally:
-            if self.path == "/api/download":
-                DOWNLOAD_SLOTS.release()
+            try:
+                if temporary_path is not None:
+                    with STORAGE_LOCK:
+                        ACTIVE_TEMP_FILES.discard(temporary_path)
+
+                    try:
+                        temporary_path.unlink(missing_ok=True)
+                    except OSError as cleanup_error:
+                        print(f"[NIWAN] Gagal membersihkan berkas sementara: {cleanup_error}")
+            finally:
+                try:
+                    if reserved_amount:
+                        release_download_space(reserved_amount)
+                finally:
+                    if self.path == "/api/download":
+                        DOWNLOAD_SLOTS.release()
 
     def log_message(self, fmt, *args):
         print("[NIWAN]", fmt % args)

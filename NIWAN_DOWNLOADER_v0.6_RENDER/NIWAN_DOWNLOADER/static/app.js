@@ -157,3 +157,68 @@
 
   checkServer();
 })();
+
+
+// NIWAN_TUTORIAL_V1
+(function () {
+  "use strict";
+
+  const modal = document.getElementById("tutorial-modal");
+  const openButton = document.getElementById("tutorial-open");
+
+  if (!modal || !openButton) return;
+
+  const storageKey = "niwan_tutorial_seen_v1";
+  let previousFocus = null;
+
+  function showTutorial() {
+    previousFocus = document.activeElement;
+    modal.hidden = false;
+    document.body.style.overflow = "hidden";
+    const closeButton = modal.querySelector(".tutorial-close");
+    if (closeButton) closeButton.focus();
+  }
+
+  function closeTutorial() {
+    modal.hidden = true;
+    document.body.style.overflow = "";
+
+    try {
+      localStorage.setItem(storageKey, "yes");
+    } catch (error) {
+      // Tutorial tetap dapat ditutup jika penyimpanan browser tidak tersedia.
+    }
+
+    if (previousFocus && typeof previousFocus.focus === "function") {
+      previousFocus.focus();
+    }
+  }
+
+  openButton.addEventListener("click", function (event) {
+    event.preventDefault();
+    showTutorial();
+  });
+
+  modal.querySelectorAll("[data-tutorial-close]").forEach(function (button) {
+    button.addEventListener("click", closeTutorial);
+  });
+
+  modal.addEventListener("click", function (event) {
+    if (event.target === modal) closeTutorial();
+  });
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && !modal.hidden) {
+      closeTutorial();
+    }
+  });
+
+  let alreadySeen = false;
+  try {
+    alreadySeen = localStorage.getItem(storageKey) === "yes";
+  } catch (error) {
+    alreadySeen = false;
+  }
+
+  if (!alreadySeen) showTutorial();
+})();
