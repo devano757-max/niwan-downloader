@@ -170,3 +170,258 @@ footer small { color: #77738e; font-size: 9px; }
   .site-nav a { font-size:10px; padding:7px 9px; }
   .document-page { margin-top:18px; padding:20px 16px; }
 }
+
+
+/* NIWAN TUTORIAL V1 */
+.tutorial-overlay {
+  position: fixed; inset: 0; z-index: 9999;
+  display: flex; align-items: center; justify-content: center;
+  padding: 18px; background: rgba(5, 4, 15, .82);
+  backdrop-filter: blur(7px);
+}
+.tutorial-overlay[hidden] { display: none; }
+.tutorial-panel {
+  width: min(620px, 100%); max-height: min(90vh, 760px);
+  overflow-y: auto; padding: 25px;
+  border: 1px solid rgba(185, 163, 255, .3);
+  border-radius: 19px; background: #19192a;
+  box-shadow: 0 24px 80px rgba(0,0,0,.5);
+}
+.tutorial-header { display:flex; justify-content:space-between; gap:15px; align-items:flex-start; }
+.tutorial-eyebrow { margin:0 0 7px; color:#a991ff; font-size:10px; font-weight:800; letter-spacing:2px; }
+.tutorial-header h2 { margin:0; color:#fff; font-size:clamp(21px,4vw,27px); }
+.tutorial-close {
+  flex:0 0 34px; width:34px; height:34px; border:1px solid var(--line);
+  border-radius:9px; background:var(--surface-2); color:white; font-size:23px;
+}
+.tutorial-description { margin:12px 0 19px; color:var(--muted); font-size:12px; line-height:1.6; }
+.tutorial-steps { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.tutorial-step {
+  display:flex; gap:11px; padding:13px;
+  border:1px solid var(--line); border-radius:12px; background:var(--surface-2);
+}
+.tutorial-step > span {
+  flex:0 0 25px; width:25px; height:25px; display:grid; place-items:center;
+  border-radius:50%; background:rgba(118,82,232,.28); color:#d9ceff;
+  font-size:11px; font-weight:800;
+}
+.tutorial-step h3 { margin:2px 0 5px; font-size:12px; }
+.tutorial-step p { margin:0; color:var(--muted); font-size:11px; line-height:1.55; }
+.tutorial-notice {
+  margin-top:13px; padding:13px; border:1px solid rgba(228,184,92,.3);
+  border-radius:11px; background:rgba(228,184,92,.07);
+}
+.tutorial-notice strong { font-size:11px; }
+.tutorial-notice p { margin:7px 0 0; color:#d0cde0; font-size:10px; line-height:1.6; }
+.tutorial-notice a { color:#c5b6ff; }
+.tutorial-actions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:9px; margin-top:17px; }
+.tutorial-actions button { min-height:40px; padding:0 15px; border-radius:9px; font-size:11px; font-weight:750; }
+.tutorial-skip { border:1px solid var(--line); background:transparent; color:var(--muted); }
+.tutorial-start { border:1px solid #6849d5; background:#6849d5; color:white; }
+.tutorial-footnote { margin:12px 0 0; color:#85819b; font-size:9px; text-align:right; }
+@media (max-width:520px) {
+  .tutorial-overlay { padding:10px; }
+  .tutorial-panel { padding:18px 15px; max-height:94vh; }
+  .tutorial-steps { grid-template-columns:1fr; }
+  .tutorial-actions { flex-direction:column-reverse; }
+  .tutorial-actions button { width:100%; }
+  .tutorial-footnote { text-align:center; }
+}
+
+
+/* NIWAN SLIDE MENU */
+.menu-toggle {
+  width: 44px; height: 44px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 5px;
+  border: 1px solid var(--line); border-radius: 12px;
+  background: rgba(255,255,255,.055); color: white;
+}
+.menu-toggle span {
+  display: block; width: 19px; height: 2px;
+  border-radius: 3px; background: #eee9ff;
+}
+.menu-toggle:hover, .menu-close:hover {
+  background: rgba(152,120,255,.2);
+}
+.menu-backdrop {
+  position: fixed; inset: 0; z-index: 10000;
+  background: rgba(4,3,14,.68); opacity: 0; visibility: hidden;
+  transition: opacity .25s ease, visibility .25s ease;
+}
+.menu-backdrop.is-open { opacity: 1; visibility: visible; }
+.side-menu {
+  position: fixed; z-index: 10001; top: 0; bottom: 0; right: 0;
+  width: min(320px, 86vw); padding: 22px 18px;
+  overflow-y: auto; background: #19192a;
+  border-left: 1px solid rgba(185,163,255,.25);
+  box-shadow: -18px 0 50px rgba(0,0,0,.35);
+  transform: translateX(105%);
+  transition: transform .28s ease;
+  pointer-events: none;
+}
+.side-menu.is-open { transform: translateX(0); pointer-events: auto; }
+.side-menu-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding-bottom: 18px; margin-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+  color: white; letter-spacing: 1px; font-size: 13px;
+}
+.menu-close {
+  width: 38px; height: 38px; border: 1px solid var(--line);
+  border-radius: 10px; background: var(--surface-2);
+  color: white; font-size: 25px; line-height: 1;
+}
+.side-menu-links { display: flex; flex-direction: column; gap: 7px; }
+.side-menu-links a:hover {
+  border-color: rgba(152,120,255,.35);
+  background: rgba(118,82,232,.18); color: white;
+}
+@media (prefers-reduced-motion: reduce) {
+  .side-menu, .menu-backdrop { transition: none; }
+}
+
+.menu-icon {
+  width: 29px;
+  height: 29px;
+  flex: 0 0 29px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(185,163,255,.25);
+  border-radius: 9px;
+  background: rgba(118,82,232,.16);
+  color: #c9b8ff;
+}
+.menu-icon svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.side-menu-links a {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+/* Logo platform SVG - revisi tampilan */
+.platform-symbol {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+.platform-symbol svg {
+  display: block;
+  width: 30px;
+  height: 30px;
+}
+.platform-symbol.tiktok { background: #17171d; }
+.platform-symbol.instagram { background: #211522; }
+.platform-symbol.facebook { background: #10203a; }
+.platform-symbol.youtube { background: #32151d; }
+
+@media (max-width: 650px) {
+  .platform-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+
+/* NIWAN RESPONSIVE FINAL REVISION */
+
+/* Tombol tutup menu menggunakan SVG */
+.menu-close {
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+}
+
+.menu-close svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+}
+
+/* Mencegah konten halaman melebar keluar layar */
+.page,
+.document-page {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.document-page {
+  width: min(760px, calc(100% - 32px));
+}
+
+/* Menu samping tetap bisa digulir pada layar pendek */
+.side-menu {
+  box-sizing: border-box;
+  max-height: 100vh;
+  max-height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Tablet dan ponsel */
+@media (max-width: 768px) {
+  .document-page {
+    width: calc(100% - 28px);
+  }
+
+  .site-nav {
+    flex-wrap: wrap;
+  }
+}
+
+/* Android dan layar kecil */
+@media (max-width: 430px) {
+  .page {
+    width: calc(100% - 24px);
+  }
+
+  .document-page {
+    width: calc(100% - 24px);
+    padding: 18px 14px;
+  }
+
+  .platform-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .platform-item {
+    min-width: 0;
+    gap: 8px;
+    padding: 11px 9px;
+  }
+
+  .menu-toggle,
+  .menu-close,
+  .tutorial-close {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+/* Ponsel sangat kecil */
+@media (max-width: 360px) {
+  .document-page {
+    padding: 16px 12px;
+  }
+
+  .platform-item {
+    font-size: 11px;
+    gap: 6px;
+    padding: 10px 7px;
+  }
+}

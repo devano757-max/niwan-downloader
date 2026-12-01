@@ -18,14 +18,46 @@
           <small>MEDIA TOOL</small>
         </span>
       </a>
-      <span class="server-status" id="server-status"><i></i><span>Memeriksa server</span></span>
+
+<button class="menu-toggle" id="menu-toggle" type="button"
+  aria-label="Buka menu" aria-expanded="false" aria-controls="side-menu">
+  <span></span><span></span><span></span>
+</button>
     </header>
-    <nav class="site-nav" aria-label="Navigasi utama">
-      <a href="/">Beranda</a><a href="/panduan.html">Panduan</a>
-      <a href="/tentang.html">Tentang</a><a href="/privasi.html">Privasi</a>
-      <a href="/ketentuan.html">Ketentuan</a><a href="/hak-cipta.html">Hak Cipta</a>
-      <a href="/kontak.html">Kontak</a>
-    </nav>
+
+<div class="menu-backdrop" id="menu-backdrop"></div>
+<aside class="side-menu" id="side-menu" aria-label="Menu utama" aria-hidden="true">
+  <div class="side-menu-header">
+    <strong>MENU NIWAN</strong>
+    <button class="menu-close" id="menu-close" type="button" aria-label="Tutup menu"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
+  </div>
+  <nav class="side-menu-links" aria-label="Navigasi utama">
+    <a href="/"><span class="menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5M5.5 9v11h13V9M9 20v-7h6v7"/></svg></span>Beranda</a>
+    <a href="/panduan.html"><span class="menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5zM4 4.5v17M8 7h8M8 11h8"/></svg></span>Panduan Lengkap</a>
+    <a href="/tentang.html"><span class="menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7h.01"/></svg></span>Tentang</a>
+    <a href="/privasi.html"><span class="menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></span>Kebijakan Privasi</a>
+    <a href="/ketentuan.html"><span class="menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM15 3v5h4M9 12h7M9 16h7"/></svg></span>Ketentuan Layanan</a>
+    <a href="/hak-cipta.html"><span class="menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15 9a4 4 0 1 0 0 6"/></svg></span>Hak Cipta</a>
+    <a href="/kontak.html"><span class="menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg></span>Kontak</a>
+    <a href="#tutorial" id="tutorial-open"><span class="menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4.2 1.8c-1.2 1-1.7 1.3-1.7 3M12 17h.01"/></svg></span>Bantuan Cepat</a>
+  </nav>
+</aside>
+
+      <section class="platform-section" aria-labelledby="platform-title">
+        <div class="section-heading">
+          <h2 id="platform-title">Platform yang dikenali</h2>
+          <p>Mengenali domain TikTok, Instagram, Facebook, dan YouTube. Pengunduhan dari halaman sosial belum tersedia.</p>
+        </div>
+        <div class="platform-grid">
+          <div class="platform-item"><span class="platform-symbol tiktok"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#25F4EE" d="M22 5h5c.5 4 2.5 6.5 6 7v5c-2.5 0-4.5-.7-6-2v11a8 8 0 1 1-8-8v5a3 3 0 1 0 3 3V5z" transform="translate(-2 1)"/><path fill="#FE2C55" d="M22 5h5c.5 4 2.5 6.5 6 7v5c-2.5 0-4.5-.7-6-2v11a8 8 0 1 1-8-8v5a3 3 0 1 0 3 3V5z" transform="translate(2 -1)"/><path fill="#FFFFFF" d="M22 5h5c.5 4 2.5 6.5 6 7v5c-2.5 0-4.5-.7-6-2v11a8 8 0 1 1-8-8v5a3 3 0 1 0 3 3V5z"/></svg></span><span>TikTok</span></div>
+          <div class="platform-item"><span class="platform-symbol instagram"><svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="igGradient" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FFB347"/><stop offset=".5" stop-color="#F04B75"/><stop offset="1" stop-color="#A64DCE"/></linearGradient></defs><rect x="5" y="5" width="30" height="30" rx="9" fill="none" stroke="url(#igGradient)" stroke-width="3.5"/><circle cx="20" cy="20" r="7" fill="none" stroke="#E879B5" stroke-width="3"/><circle cx="29" cy="11.5" r="2.2" fill="#F6A1C8"/></svg></span><span>Instagram</span></div>
+          <div class="platform-item"><span class="platform-symbol facebook"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="4" width="32" height="32" rx="8" fill="#1877F2"/><path fill="#FFFFFF" d="M23 34V22h4l.6-4.7H23v-3c0-1.4.4-2.3 2.4-2.3h2.4V7.8c-.4-.1-1.9-.2-3.6-.2-3.6 0-6.1 2.2-6.1 6.3v3.4H14V22h4.1v12z"/></svg></span><span>Facebook</span></div>
+          <div class="platform-item"><span class="platform-symbol youtube"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="9" width="34" height="22" rx="7" fill="#FF0033"/><path d="M17 14.5 27 20l-10 5.5z" fill="#FFFFFF"/></svg></span><span>YouTube</span></div>
+        </div>
+      </section>
+
+
+
 
     <main>
       <section class="hero" aria-labelledby="main-title">
@@ -44,8 +76,9 @@
               </button>
             </div>
             <div class="form-actions">
-              <button class="button button-light" type="button" id="clear-button">Hapus</button>
-              <button class="button button-primary" type="button" id="analyze-button">Analisis URL</button>
+              <button class="button button-light" type="button" id="clear-button">HAPUS</button>
+              <button class="button button-primary" type="button" id="download-button">DOWNLOAD</button>
+              <button class="button button-light" type="button" id="analyze-button">ANALISIS URL</button>
             </div>
           </form>
 
@@ -90,20 +123,7 @@
         <p class="download-note">Pilihan MP3 dan HD belum melakukan konversi atau peningkatan kualitas. Saat ini ketiganya hanya memproses file langsung yang didukung server.</p>
       </section>
 
-      <section class="platform-section" aria-labelledby="platform-title">
-        <div class="section-heading">
-          <h2 id="platform-title">Platform yang dikenali</h2>
-          <p>Analisis domain tersedia; ekstraksi dari halaman sosial tidak diaktifkan.</p>
-        </div>
-        <div class="platform-grid">
-          <div class="platform-item"><span class="platform-symbol tiktok">♪</span><span>TikTok</span></div>
-          <div class="platform-item"><span class="platform-symbol instagram">◎</span><span>Instagram</span></div>
-          <div class="platform-item"><span class="platform-symbol facebook">f</span><span>Facebook</span></div>
-          <div class="platform-item"><span class="platform-symbol youtube">▶</span><span>YouTube</span></div>
-        </div>
-      </section>
-
-      <section class="how-section">
+<section class="how-section">
         <h2>Informasi dan panduan</h2>
         <p class="section-heading">Pelajari cara memeriksa tautan, memahami batasan pengunduhan, dan menggunakan media secara bertanggung jawab.</p>
         <div class="info-links">
@@ -130,9 +150,72 @@
         <a href="/tentang.html">Tentang</a><a href="/privasi.html">Privasi</a>
         <a href="/ketentuan.html">Ketentuan</a><a href="/hak-cipta.html">Hak Cipta</a><a href="/kontak.html">Kontak</a>
       </div>
-      <small>Versi 0.5 · Berjalan secara lokal di perangkat ini</small>
+      <small>Versi 0.7 · Berjalan secara lokal di perangkat ini</small>
     </footer>
   </div>
+  <div class="tutorial-overlay" id="tutorial-modal" hidden>
+    <section class="tutorial-panel" role="dialog" aria-modal="true"
+      aria-labelledby="tutorial-title" aria-describedby="tutorial-description">
+      <div class="tutorial-header">
+        <div>
+          <p class="tutorial-eyebrow">SELAMAT DATANG</p>
+          <h2 id="tutorial-title">Panduan NIWAN Downloader</h2>
+        </div>
+        <button class="tutorial-close" type="button" data-tutorial-close
+          aria-label="Tutup tutorial">×</button>
+      </div>
+
+      <p class="tutorial-description" id="tutorial-description">
+        Ikuti langkah singkat ini untuk menggunakan NIWAN Downloader dengan benar.
+      </p>
+
+      <div class="tutorial-steps">
+        <article class="tutorial-step">
+          <span>1</span>
+          <div>
+            <h3>Tempel tautan media</h3>
+            <p>Salin tautan video atau audio, lalu tempelkan ke kolom tautan pada halaman utama.</p>
+          </div>
+        </article>
+        <article class="tutorial-step">
+          <span>2</span>
+          <div>
+            <h3>Periksa tautan</h3>
+            <p>Tekan tombol analisis untuk memeriksa apakah sumber tautan dapat dikenali dan didukung.</p>
+          </div>
+        </article>
+        <article class="tutorial-step">
+          <span>3</span>
+          <div>
+            <h3>Unduh media</h3>
+            <p>Jika tersedia, ikuti pilihan unduhan yang muncul. Saat ini pengunduhan langsung hanya mendukung sumber media tertentu.</p>
+          </div>
+        </article>
+        <article class="tutorial-step">
+          <span>4</span>
+          <div>
+            <h3>Pahami batasan layanan</h3>
+            <p>Tidak semua platform atau tautan dapat diunduh. Fitur konversi MP3 dan pemilihan kualitas HD belum tersedia.</p>
+          </div>
+        </article>
+      </div>
+
+      <div class="tutorial-notice">
+        <strong>Gunakan dengan aman dan bertanggung jawab</strong>
+        <p>Pastikan tautan berasal dari sumber tepercaya. Jangan memasukkan tautan mencurigakan. Hormati hak cipta dan unduh hanya media yang kamu miliki atau diizinkan untuk digunakan.</p>
+        <p>Butuh bantuan? Kunjungi halaman <a href="/panduan.html">Panduan</a> atau <a href="/kontak.html">Kontak</a>.</p>
+      </div>
+
+      <div class="tutorial-actions">
+        <button class="tutorial-skip" type="button" data-tutorial-close>Lewati</button>
+        <button class="tutorial-start" type="button" data-tutorial-close>
+          Saya Mengerti, Mulai Menggunakan
+        </button>
+      </div>
+      <p class="tutorial-footnote">Panduan ini dapat dibuka kembali melalui menu Bantuan Cepat.</p>
+    </section>
+  </div>
   <script src="/app.js" defer></script>
+  <script src="/menu.js" defer></script>
 </body>
 </html>

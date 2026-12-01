@@ -6,6 +6,7 @@
   const result = document.querySelector("#result");
   const resultMessage = document.querySelector("#result-message");
   const analyzeButton = document.querySelector("#analyze-button");
+  const downloadButton = document.querySelector("#download-button");
   const pasteButton = document.querySelector("#paste-button");
   const clearButton = document.querySelector("#clear-button");
   const serverStatus = document.querySelector("#server-status");
@@ -22,6 +23,7 @@
   function setBusy(value) {
     busy = value;
     analyzeButton.disabled = value;
+    downloadButton.disabled = value;
     pasteButton.disabled = value;
     downloadButtons.forEach(button => button.disabled = value);
   }
@@ -94,12 +96,12 @@
       const data = await request("/api/download", url);
       const link = document.createElement("a");
       link.href = data.download_url;
-      link.textContent = `Unduh ${data.filename}`;
-      link.className = "download-result-link";
       link.setAttribute("download", data.filename);
-      resultMessage.textContent = `${data.message} `;
-      resultMessage.appendChild(link);
-      result.className = "result success";
+      link.style.display = "none";
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      show(`${data.message} Berkas ${data.filename} sedang diunduh.`, "success");
     } catch (error) {
       show(error.message || "Pengunduhan gagal. Periksa tautan dan koneksi internet.", "error");
     } finally {
@@ -108,6 +110,7 @@
   }
 
   analyzeButton.addEventListener("click", analyze);
+  downloadButton.addEventListener("click", () => download("standard"));
   form.addEventListener("submit", event => {
     event.preventDefault();
     download("standard");

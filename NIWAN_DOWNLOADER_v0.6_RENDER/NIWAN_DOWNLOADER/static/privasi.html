@@ -1,25 +1,47 @@
 <!doctype html>
 <html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#17152f"><meta name="description" content="Kebijakan privasi NIWAN DOWNLOADER tentang URL, clipboard, berkas unduhan, dan iklan.">
+<meta name="theme-color" content="#17152f"><meta name="description" content="Kebijakan privasi NIWAN DOWNLOADER tentang URL, clipboard, penyimpanan browser, berkas unduhan, dan iklan.">
 <title>Kebijakan Privasi · NIWAN DOWNLOADER</title><link rel="stylesheet" href="/style.css"></head>
 <body><div class="page"><header class="topbar">
 <a class="brand" href="/" aria-label="NIWAN DOWNLOADER Beranda"><span class="brand-icon" aria-hidden="true">N</span>
 <span class="brand-copy"><strong>NIWAN DOWNLOADER</strong><small>MEDIA TOOL</small></span></a>
-<a class="back-home" href="/">Kembali ke alat</a></header>
-      <nav class="site-nav" aria-label="Navigasi utama">
-        <a href="/">Beranda</a><a href="/panduan.html">Panduan</a>
-        <a href="/tentang.html">Tentang</a><a href="/privasi.html">Privasi</a>
-        <a href="/ketentuan.html">Ketentuan</a><a href="/hak-cipta.html">Hak Cipta</a>
-        <a href="/kontak.html">Kontak</a>
-      </nav>
+
+<button class="menu-toggle" id="menu-toggle" type="button"
+  aria-label="Buka menu" aria-expanded="false" aria-controls="side-menu">
+  <span></span><span></span><span></span>
+</button></header>
+
+<div class="menu-backdrop" id="menu-backdrop"></div>
+<aside class="side-menu" id="side-menu" aria-label="Menu utama" aria-hidden="true">
+  <div class="side-menu-header">
+    <strong>MENU NIWAN</strong>
+    <button class="menu-close" id="menu-close" type="button" aria-label="Tutup menu">?</button>
+  </div>
+  <nav class="side-menu-links" aria-label="Navigasi utama">
+    <a href="/"><span class="menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5M5.5 9v11h13V9M9 20v-7h6v7"/></svg></span>Beranda</a>
+    <a href="/panduan.html"><span class="menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5zM4 4.5v17M8 7h8M8 11h8"/></svg></span>Panduan Lengkap</a>
+    <a href="/tentang.html"><span class="menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7h.01"/></svg></span>Tentang</a>
+    <a href="/privasi.html"><span class="menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></span>Kebijakan Privasi</a>
+    <a href="/ketentuan.html"><span class="menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM15 3v5h4M9 12h7M9 16h7"/></svg></span>Ketentuan Layanan</a>
+    <a href="/hak-cipta.html"><span class="menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15 9a4 4 0 1 0 0 6"/></svg></span>Hak Cipta</a>
+    <a href="/kontak.html"><span class="menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg></span>Kontak</a>
+    <a href="/panduan.html"><span class="menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4.2 1.8c-1.2 1-1.7 1.3-1.7 3M12 17h.01"/></svg></span>Bantuan Cepat</a>
+  </nav>
+</aside>
+
+
 <main class="document-page"><article><p class="eyebrow">PUSAT INFORMASI NIWAN</p><h1>Kebijakan Privasi</h1>
-<p><strong>Terakhir diperbarui: 29 November 2026.</strong></p>
+<p><strong>Terakhir diperbarui: 30 November 2026.</strong></p>
 <p>Kebijakan ini menjelaskan praktik privasi pada versi lokal NIWAN DOWNLOADER. Jika layanan dipindahkan ke server publik, pemilik situs harus meninjau dan memperbarui kebijakan ini agar sesuai dengan konfigurasi hosting, analitik, cookie, iklan, dan hukum yang berlaku.</p>
-<h2>Informasi yang diproses</h2><p>Ketika pengguna menganalisis tautan, alamat URL dikirim ke backend untuk pemeriksaan format dan pengenalan domain. Ketika pengguna meminta unduhan langsung, backend mengakses URL yang diminta dan menyimpan berkas hasilnya di folder unduhan pada server yang menjalankan aplikasi. Jangan kirim URL yang berisi kata sandi, token privat, atau informasi pribadi.</p>
+<h2>Informasi yang diproses</h2><p>Ketika pengguna menganalisis tautan, alamat URL dikirim ke backend untuk pemeriksaan format dan pengenalan domain. Ketika pengguna meminta unduhan langsung, backend mengakses URL yang diminta dan menyimpan berkas hasilnya di folder unduhan pada perangkat yang menjalankan server. Jangan kirim URL yang berisi kata sandi, token privat, atau informasi pribadi.</p>
+<p>Server membaca alamat IP klien untuk menerapkan pembatasan jumlah permintaan. Informasi ini digunakan selama proses server berjalan untuk keperluan pembatasan tersebut. Aplikasi juga menampilkan pesan permintaan HTTP pada konsol server untuk keperluan pemantauan. Berdasarkan implementasi paket ini, fungsi log tersebut tidak menyimpan log aplikasi ke berkas secara permanen.</p>
 <h2>Clipboard</h2><p>Fitur Tempel hanya membaca clipboard setelah pengguna menekan tombol Tempel dan browser memberikan izin. NIWAN tidak membaca clipboard secara otomatis.</p>
-<h2>Penyimpanan dan log</h2><p>Versi lokal menyimpan berkas unduhan pada perangkat yang menjalankan server. Saat layanan dipublikasikan, penyedia hosting dapat memproses log teknis seperti alamat IP, waktu permintaan, dan informasi perangkat sesuai konfigurasi mereka. Pemilik situs wajib mengisi informasi penyedia hosting dan masa retensi yang benar sebelum peluncuran publik.</p>
+<h2>Penyimpanan dan penghapusan berkas</h2><p>Versi lokal menyimpan berkas unduhan di folder <code>downloads</code> pada perangkat yang menjalankan server. Berkas yang berusia lebih dari 30 menit dapat dihapus ketika mekanisme pembersihan berjalan, misalnya saat proses unduhan atau pengelolaan kapasitas penyimpanan dilakukan. Berkas yang sedang digunakan tidak dihapus oleh proses pembersihan tersebut. Karena pembersihan tidak berjalan sebagai tugas berkala, penghapusan tidak dijamin tepat pada menit ke-30.</p>
+<p>Aplikasi menerapkan batas kapasitas penyimpanan unduhan. Jika kapasitas terlampaui, mekanisme pengelolaan ruang dapat menghapus berkas yang tidak sedang digunakan. Jika layanan dijalankan pada hosting atau server publik, lokasi penyimpanan, kebijakan penghapusan, pencadangan, dan masa retensi dapat berbeda sesuai konfigurasi penyedia.</p>
+<h2>Penyimpanan browser</h2><p>Browser menggunakan localStorage untuk menyimpan status apakah tutorial awal sudah pernah ditampilkan atau ditutup. Informasi ini digunakan agar tutorial tidak selalu muncul setiap kali halaman dibuka. Penyimpanan ini bukan cookie dan tidak digunakan untuk menyimpan URL unduhan.</p>
 <h2>Cookie, analitik, dan iklan</h2><p>Versi paket ini belum memasang Google AdSense, analitik pihak ketiga, atau cookie iklan. Jika AdSense atau layanan lain ditambahkan, kebijakan ini harus diperbarui untuk menjelaskan penggunaan cookie, identifikasi perangkat, personalisasi iklan, pilihan pengguna, dan mekanisme persetujuan yang diwajibkan di wilayah terkait.</p>
-<h2>Pihak ketiga</h2><p>Jika pengguna memilih tautan media langsung, server menghubungi host yang tercantum dalam URL tersebut. Pemrosesan pada situs sumber tunduk pada kebijakan privasi dan ketentuan penyedia masing-masing.</p>
-<h2>Hak dan pertanyaan</h2><p>Untuk permintaan terkait privasi, gunakan halaman <a href="/kontak.html">Kontak</a>. Sebelum situs publik diluncurkan, pemilik wajib mengganti petunjuk kontak sementara dengan alamat kontak yang benar-benar dikelola.</p></article></main>
+<h2>Pihak ketiga</h2><p>Jika pengguna memilih tautan media langsung, server menghubungi host yang tercantum dalam URL tersebut. Pemrosesan pada situs sumber tunduk pada kebijakan privasi dan ketentuan penyedia masing-masing. Jika aplikasi dijalankan melalui layanan hosting publik, penyedia hosting juga dapat memproses data teknis sesuai konfigurasi dan kebijakan mereka. Pemilik layanan harus menjelaskan penyedia dan praktik retensi yang benar sebelum peluncuran publik.</p>
+<h2>Hak dan pertanyaan</h2><p>Untuk pertanyaan atau permintaan terkait privasi, hubungi pengelola melalui <a href="mailto:niwandownloader@gmail.com">niwandownloader@gmail.com</a>.</p></article></main>
 <footer><strong>NIWAN DOWNLOADER</strong><p>Gunakan hanya media yang kamu miliki atau yang kamu punya izin untuk unduh.</p>
-<small>Informasi situs · Versi 0.5</small></footer></div></body></html>
+<small>Informasi situs · Versi 0.7</small></footer></div>  <script src="/menu.js" defer></script>
+</body></html>

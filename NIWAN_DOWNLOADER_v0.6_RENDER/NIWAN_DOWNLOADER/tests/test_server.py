@@ -227,7 +227,8 @@ class PublicPagesTests(unittest.TestCase):
     def test_main_page_contains_indonesian_navigation(self):
         with urlopen(self.base_url + "/", timeout=3) as response:
             html = response.read().decode("utf-8")
-        for phrase in ("Tempel", "Hapus", "Analisis URL", "Privasi", "Hak Cipta"):
+        html = html.casefold()
+        for phrase in ("tempel", "hapus", "analisis url", "privasi", "hak cipta"):
             self.assertIn(phrase, html)
 
     def test_download_route_rejects_path_traversal(self):

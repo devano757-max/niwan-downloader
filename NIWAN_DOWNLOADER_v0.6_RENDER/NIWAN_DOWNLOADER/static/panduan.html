@@ -5,13 +5,31 @@
 <body><div class="page"><header class="topbar">
 <a class="brand" href="/" aria-label="NIWAN DOWNLOADER Beranda"><span class="brand-icon" aria-hidden="true">N</span>
 <span class="brand-copy"><strong>NIWAN DOWNLOADER</strong><small>MEDIA TOOL</small></span></a>
-<a class="back-home" href="/">Kembali ke alat</a></header>
-      <nav class="site-nav" aria-label="Navigasi utama">
-        <a href="/">Beranda</a><a href="/panduan.html">Panduan</a>
-        <a href="/tentang.html">Tentang</a><a href="/privasi.html">Privasi</a>
-        <a href="/ketentuan.html">Ketentuan</a><a href="/hak-cipta.html">Hak Cipta</a>
-        <a href="/kontak.html">Kontak</a>
-      </nav>
+
+<button class="menu-toggle" id="menu-toggle" type="button"
+  aria-label="Buka menu" aria-expanded="false" aria-controls="side-menu">
+  <span></span><span></span><span></span>
+</button></header>
+
+<div class="menu-backdrop" id="menu-backdrop"></div>
+<aside class="side-menu" id="side-menu" aria-label="Menu utama" aria-hidden="true">
+  <div class="side-menu-header">
+    <strong>MENU NIWAN</strong>
+    <button class="menu-close" id="menu-close" type="button" aria-label="Tutup menu">?</button>
+  </div>
+  <nav class="side-menu-links" aria-label="Navigasi utama">
+    <a href="/"><span class="menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5M5.5 9v11h13V9M9 20v-7h6v7"/></svg></span>Beranda</a>
+    <a href="/panduan.html"><span class="menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5zM4 4.5v17M8 7h8M8 11h8"/></svg></span>Panduan Lengkap</a>
+    <a href="/tentang.html"><span class="menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7h.01"/></svg></span>Tentang</a>
+    <a href="/privasi.html"><span class="menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></span>Kebijakan Privasi</a>
+    <a href="/ketentuan.html"><span class="menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM15 3v5h4M9 12h7M9 16h7"/></svg></span>Ketentuan Layanan</a>
+    <a href="/hak-cipta.html"><span class="menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15 9a4 4 0 1 0 0 6"/></svg></span>Hak Cipta</a>
+    <a href="/kontak.html"><span class="menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg></span>Kontak</a>
+    <a href="/panduan.html"><span class="menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4.2 1.8c-1.2 1-1.7 1.3-1.7 3M12 17h.01"/></svg></span>Bantuan Cepat</a>
+  </nav>
+</aside>
+
+
 <main class="document-page"><article><p class="eyebrow">PUSAT INFORMASI NIWAN</p><h1>Panduan penggunaan dan hak media</h1>
 <p>Halaman ini menjelaskan cara menggunakan NIWAN DOWNLOADER, memahami hasil analisis, serta menghindari pengunduhan yang melanggar hak pemilik media.</p>
 <h2>1. Periksa tautan</h2><p>Salin tautan media dari sumbernya, tempel pada kolom utama, lalu pilih <strong>Analisis URL</strong>. Gunakan alamat lengkap yang diawali https:// atau http://. Tombol Tempel memerlukan izin clipboard dari browser; jika izin ditolak, tempel tautan secara manual.</p>
@@ -22,4 +40,5 @@
 <h2>6. Keselamatan tautan</h2><p>Jangan memasukkan tautan yang tidak dikenal atau mencurigakan. Server lokal menerapkan pemeriksaan dasar terhadap alamat privat dan jenis berkas, tetapi pemeriksaan tersebut bukan jaminan bahwa semua URL aman.</p>
 <h2>Pemecahan masalah</h2><ul><li><strong>Tautan tidak valid:</strong> salin ulang alamat lengkap.</li><li><strong>Clipboard ditolak:</strong> izinkan akses clipboard atau tempel manual.</li><li><strong>Platform dikenali tetapi tidak dapat diunduh:</strong> gunakan fitur resmi platform atau sumber unduhan yang memiliki izin.</li><li><strong>Unduhan langsung gagal:</strong> pastikan URL benar-benar menuju berkas audio/video dan sumber mengizinkan akses.</li></ul></article></main>
 <footer><strong>NIWAN DOWNLOADER</strong><p>Gunakan hanya media yang kamu miliki atau yang kamu punya izin untuk unduh.</p>
-<small>Informasi situs · Versi 0.5</small></footer></div></body></html>
+<small>Informasi situs · Versi 0.7</small></footer></div>  <script src="/menu.js" defer></script>
+</body></html>
