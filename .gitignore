@@ -1,0 +1,12 @@
+﻿.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+*.pyo
+downloads/
+photo_sessions/
+backups/
+staging/
+.env
+.env.*
+*.log

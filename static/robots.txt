@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /downloads/
+Disallow: /photo-preview/
+
+Sitemap: https://niwandownloader.my.id/sitemap.xml

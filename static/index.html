@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10101c">
+  <meta name="robots" content="index, follow">
+  <title>NIWAN DOWNLOADER – Unduh Video Biasa, HD &amp; MP3 TikTok, IG, FB, YouTube</title>
+  <meta name="description" content="Unduh video biasa, video HD berbagai resolusi, dan konversi audio MP3 dari TikTok, Instagram, Facebook, serta YouTube secara cepat dan otomatis di NIWAN DOWNLOADER.">
+  <link rel="canonical" href="https://niwandownloader.my.id/">
+
+  <!-- Open Graph (Facebook, WhatsApp, Telegram) -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="NIWAN DOWNLOADER">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:title" content="NIWAN DOWNLOADER – Unduh Video Biasa, HD &amp; MP3 Otomatis">
+  <meta property="og:description" content="Tempel tautan TikTok, Instagram, Facebook, atau YouTube untuk langsung mengunduh Video Biasa, HD, atau audio MP3 tanpa ribet.">
+  <meta property="og:url" content="https://niwandownloader.my.id/">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="NIWAN DOWNLOADER – Unduh Video Biasa, HD &amp; MP3">
+  <meta name="twitter:description" content="Alat web cepat untuk mengunduh Video Biasa, HD, dan ekstrak audio MP3 dari TikTok, Instagram, Facebook, dan YouTube.">
+
+  <!-- Verifikasi Mesin Pencari (selaras dengan produksi niwandownloader.my.id) -->
+  <meta name="google-site-verification" content="xiyhFh83sKTwICrylOTrRBtYhzfB-fpyC9LJpf7Tfpc">
+  <meta name="msvalidate.01" content="7AEEB9BAB2B545C1AEA1804302B9297F">
+
+  <!-- Pelacakan Pengunjung: GA4 (G-2M8NR19F2W) aktif melalui /analytics.js -->
+  <!-- Opsional Cloudflare Web Analytics (hapus komentar & isi token jika dipakai): -->
+  <!-- <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "ISI_TOKEN_CLOUDFLARE_DI_SINI"}'></script> -->
+
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "NIWAN DOWNLOADER",
+        "url": "https://niwandownloader.my.id/",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "All",
+        "inLanguage": "id",
+        "description": "Aplikasi web untuk mengunduh Video Biasa, Video HD sesuai resolusi sumber, dan audio MP3 dari TikTok, Instagram, Facebook, serta YouTube secara otomatis.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "IDR"
+        },
+        "featureList": [
+          "Unduh Video Biasa 1 klik",
+          "Unduh Video HD dengan pilihan resolusi",
+          "Ekstrak dan unduh Audio MP3",
+          "Analisis tautan otomatis untuk TikTok, Instagram, Facebook, dan YouTube"
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Bagaimana cara mengunduh Video Biasa di NIWAN DOWNLOADER?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Salin tautan video publik dari TikTok, Instagram, Facebook, atau YouTube, lalu tempel di kolom utama. Setelah pilihan muncul otomatis, ketuk tombol Unduh Video pada baris Video Biasa."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Bagaimana cara memilih kualitas Video HD?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Setelah tautan selesai dianalisis otomatis, pilih resolusi yang tersedia pada menu dropdown di baris Video HD (misalnya 720p atau 1080p), lalu tekan tombol Unduh HD."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Bagaimana cara mengubah video menjadi audio MP3?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Tempel tautan video dari platform yang didukung, tunggu panel pilihan tampil, lalu tekan tombol Unduh MP3 untuk mengekstrak dan menyimpan audionya langsung ke perangkat."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Mengapa beberapa tautan atau resolusi HD tidak tersedia?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Ketersediaan format dan resolusi HD mengikuti kualitas asli dari sumber. Konten privat, dibatasi login, atau berhak cipta ketat tidak dapat diunduh."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="NIWAN DOWNLOADER Beranda">
+        <span class="brand-icon" aria-hidden="true">N</span>
+        <span class="brand-copy">
+          <strong>NIWAN DOWNLOADER</strong>
+          <small>MEDIA TOOL</small>
+        </span>
+      </a>
+
+      <button class="menu-toggle" id="menu-toggle" type="button"
+        aria-label="Buka menu" aria-expanded="false" aria-controls="side-menu">
+        <span></span><span></span><span></span>
+      </button>
+    </header>
+
+    <div class="menu-backdrop" id="menu-backdrop"></div>
+    <aside class="side-menu" id="side-menu" aria-label="Menu utama" aria-hidden="true">
+      <div class="side-menu-header">
+        <strong>MENU NIWAN</strong>
+        <button class="menu-close" id="menu-close" type="button" aria-label="Tutup menu">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+      <nav class="side-menu-links" aria-label="Navigasi utama">
+        <a href="/"><span class="menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5M5.5 9v11h13V9M9 20v-7h6v7"/></svg></span>Beranda</a>
+        <a href="/panduan.html"><span class="menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5zM4 4.5v17M8 7h8M8 11h8"/></svg></span>Panduan Lengkap</a>
+        <a href="/tentang.html"><span class="menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7h.01"/></svg></span>Tentang</a>
+        <a href="/privasi.html"><span class="menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg></span>Kebijakan Privasi</a>
+        <a href="/ketentuan.html"><span class="menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM15 3v5h4M9 12h7M9 16h7"/></svg></span>Ketentuan Layanan</a>
+        <a href="/hak-cipta.html"><span class="menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15 9a4 4 0 1 0 0 6"/></svg></span>Hak Cipta</a>
+        <a href="/kontak.html"><span class="menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg></span>Kontak</a>
+        <a href="#tutorial" id="tutorial-open"><span class="menu-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4.2 1.8c-1.2 1-1.7 1.3-1.7 3M12 17h.01"/></svg></span>Bantuan Cepat</a>
+      </nav>
+    </aside>
+
+    <main>
+      <section class="hero" aria-labelledby="main-title">
+        <div class="hero-content">
+          <p class="eyebrow">CEPAT · OTOMATIS · MUDAH</p>
+          <h1 id="main-title">Unduh media favoritmu</h1>
+          <p class="subtitle">Tempel tautan media, sistem akan otomatis menyiapkan pilihan unduhan.</p>
+
+          <form id="url-form" novalidate>
+            <label class="sr-only" for="url">Tautan media</label>
+            <div class="url-field">
+              <input id="url" name="url" type="url" inputmode="url" autocomplete="off" spellcheck="false"
+                placeholder="Tempel tautan TikTok, IG, FB, atau YouTube..." maxlength="4096">
+              <button class="clear-icon-button" type="button" id="clear-button" aria-label="Hapus tautan" title="Hapus tautan" hidden>
+                <span aria-hidden="true">×</span>
+              </button>
+              <button class="paste-button" type="button" id="paste-button">
+                <svg class="paste-svg" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="8" y="4" width="11" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="2"/>
+                  <path d="M16 4V3a1 1 0 0 0-1-1H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <span>Tempel</span>
+              </button>
+            </div>
+          </form>
+
+          <div class="feature-pill-bar" id="feature-pill-bar" aria-label="Format unduhan yang tersedia">
+            <span class="feature-pill">Video Biasa • HD • MP3</span>
+          </div>
+
+          <div class="result" id="result" role="status" aria-live="polite" hidden>
+            <span class="result-indicator" id="result-indicator" aria-hidden="true"></span>
+            <span id="result-message"></span>
+          </div>
+
+          <section class="result-panel" id="result-panel" aria-label="Pilihan unduhan media" hidden>
+            <div class="media-summary">
+              <div class="media-thumb" id="media-thumb">
+                <img id="result-thumbnail" alt="Sampul media" hidden>
+                <span class="media-thumb-fallback" id="result-thumb-fallback" aria-hidden="true">▶</span>
+              </div>
+              <div class="media-meta">
+                <div class="media-badges">
+                  <span class="media-platform-badge" id="result-platform">Platform</span>
+                  <span class="media-duration-badge" id="result-duration" hidden></span>
+                </div>
+                <h2 class="media-title" id="result-title">Media siap diunduh</h2>
+              </div>
+            </div>
+
+            <div class="format-list">
+              <div class="format-row" id="format-row-standard">
+                <div class="format-info">
+                  <span class="format-icon" aria-hidden="true">↓</span>
+                  <div class="format-text">
+                    <strong>Video Biasa</strong>
+                    <small id="standard-status">Kualitas standar, 1 klik unduh</small>
+                  </div>
+                </div>
+                <div class="format-action">
+                  <button class="format-btn format-btn-primary" type="button" id="btn-download-standard" data-download="standard">
+                    Unduh Video
+                  </button>
+                </div>
+              </div>
+
+              <div class="format-row format-row-hd" id="format-row-hd">
+                <div class="format-info">
+                  <span class="format-icon" aria-hidden="true">HD</span>
+                  <div class="format-text">
+                    <strong>Video HD</strong>
+                    <small id="hd-status">Pilih resolusi yang tersedia</small>
+                  </div>
+                </div>
+                <div class="format-action format-action-hd">
+                  <label class="sr-only" for="quality-select">Pilih resolusi HD</label>
+                  <select id="quality-select" class="quality-select" disabled>
+                    <option value="auto">Otomatis</option>
+                  </select>
+                  <button class="format-btn format-btn-secondary" type="button" id="btn-download-hd" data-download="hd" disabled>
+                    Unduh HD
+                  </button>
+                </div>
+              </div>
+
+              <div class="format-row" id="format-row-mp3">
+                <div class="format-info">
+                  <span class="format-icon" aria-hidden="true">♫</span>
+                  <div class="format-text">
+                    <strong>Audio MP3</strong>
+                    <small id="mp3-status">Ekstrak audio langsung ke MP3</small>
+                  </div>
+                </div>
+                <div class="format-action">
+                  <button class="format-btn format-btn-secondary" type="button" id="btn-download-mp3" data-download="mp3">
+                    Unduh MP3
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <div class="platform-strip" aria-label="Platform yang didukung">
+            <span class="platform-chip">
+              <span class="platform-chip-icon tiktok"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#25F4EE" d="M22 5h5c.5 4 2.5 6.5 6 7v5c-2.5 0-4.5-.7-6-2v11a8 8 0 1 1-8-8v5a3 3 0 1 0 3 3V5z" transform="translate(-2 1)"/><path fill="#FE2C55" d="M22 5h5c.5 4 2.5 6.5 6 7v5c-2.5 0-4.5-.7-6-2v11a8 8 0 1 1-8-8v5a3 3 0 1 0 3 3V5z" transform="translate(2 -1)"/><path fill="#FFFFFF" d="M22 5h5c.5 4 2.5 6.5 6 7v5c-2.5 0-4.5-.7-6-2v11a8 8 0 1 1-8-8v5a3 3 0 1 0 3 3V5z"/></svg></span>
+              <span>TikTok</span>
+            </span>
+            <span class="platform-chip">
+              <span class="platform-chip-icon instagram"><svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="igGradient" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FFB347"/><stop offset=".5" stop-color="#F04B75"/><stop offset="1" stop-color="#A64DCE"/></linearGradient></defs><rect x="5" y="5" width="30" height="30" rx="9" fill="none" stroke="url(#igGradient)" stroke-width="3.5"/><circle cx="20" cy="20" r="7" fill="none" stroke="#E879B5" stroke-width="3"/><circle cx="29" cy="11.5" r="2.2" fill="#F6A1C8"/></svg></span>
+              <span>Instagram</span>
+            </span>
+            <span class="platform-chip">
+              <span class="platform-chip-icon facebook"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="4" y="4" width="32" height="32" rx="8" fill="#1877F2"/><path fill="#FFFFFF" d="M23 34V22h4l.6-4.7H23v-3c0-1.4.4-2.3 2.4-2.3h2.4V7.8c-.4-.1-1.9-.2-3.6-.2-3.6 0-6.1 2.2-6.1 6.3v3.4H14V22h4.1v12z"/></svg></span>
+              <span>Facebook</span>
+            </span>
+            <span class="platform-chip">
+              <span class="platform-chip-icon youtube"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="9" width="34" height="22" rx="7" fill="#FF0033"/><path d="M17 14.5 27 20l-10 5.5z" fill="#FFFFFF"/></svg></span>
+              <span>YouTube</span>
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <section class="how-section">
+        <h2>Cara menggunakan</h2>
+        <ol class="steps">
+          <li><span>1</span><div><strong>Salin tautan</strong><p>Salin tautan video dari TikTok, Instagram, Facebook, atau YouTube.</p></div></li>
+          <li><span>2</span><div><strong>Tempel di kolom atas</strong><p>Tekan Tempel atau tempel langsung; pilihan unduhan akan muncul otomatis.</p></div></li>
+          <li><span>3</span><div><strong>Pilih format &amp; unduh</strong><p>Ketuk Video Biasa, pilih resolusi HD, atau ekstrak langsung ke MP3.</p></div></li>
+        </ol>
+      </section>
+
+      <section class="how-section" aria-labelledby="faq-title">
+        <h2 id="faq-title">Pertanyaan Umum (FAQ)</h2>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>Bagaimana cara unduh Video Biasa?</summary>
+            <p>Salin tautan video publik dari TikTok, Instagram, Facebook, atau YouTube, lalu tekan <strong>Tempel</strong> di kolom utama. Begitu pilihan muncul otomatis, ketuk <strong>Unduh Video</strong> pada baris Video Biasa.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Bagaimana cara memilih resolusi Video HD?</summary>
+            <p>Setelah tautan dianalisis otomatis, pilih resolusi yang tersedia pada dropdown di baris <strong>Video HD</strong> (seperti 720p atau 1080p), lalu tekan <strong>Unduh HD</strong>. Pilihan resolusi menyesuaikan kualitas asli dari sumber.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Bagaimana cara unduh audio dalam format MP3?</summary>
+            <p>Tempel tautan video yang diinginkan, tunggu beberapa saat hingga panel pilihan tampil, lalu ketuk <strong>Unduh MP3</strong> untuk langsung mengekstrak dan menyimpan audionya ke perangkatmu.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Kenapa resolusi HD atau tautan tertentu tidak bisa diunduh?</summary>
+            <p>Hanya media publik yang dapat diproses. Konten privat, konten yang memerlukan login, atau video tanpa opsi resolusi HD dari sumber aslinya akan otomatis ditandai tidak tersedia.</p>
+          </details>
+        </div>
+      </section>
+
+      <section class="how-section info-card" aria-labelledby="info-title">
+        <h2 id="info-title">Informasi &amp; Panduan</h2>
+        <p class="section-subtitle">NIWAN DOWNLOADER membantu menyimpan Video Biasa, Video HD, dan audio MP3 dari media publik secara cepat di HP maupun desktop. Gunakan hanya untuk konten yang kamu miliki atau berizin.</p>
+        <div class="info-links">
+          <a href="/panduan.html">Panduan Lengkap</a>
+          <a href="/hak-cipta.html">Hak Cipta</a>
+          <a href="/privasi.html">Kebijakan Privasi</a>
+          <a href="/tentang.html">Tentang Layanan</a>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <strong>NIWAN DOWNLOADER</strong>
+      <p>Gunakan hanya media yang kamu miliki atau yang kamu punya izin untuk diunduh.</p>
+      <div class="footer-links">
+        <a href="/tentang.html">Tentang</a>
+        <a href="/privasi.html">Privasi</a>
+        <a href="/ketentuan.html">Ketentuan</a>
+        <a href="/hak-cipta.html">Hak Cipta</a>
+        <a href="/kontak.html">Kontak</a>
+        <a href="#privacy-consent" id="privacy-settings-link">Pengaturan Privasi</a>
+      </div>
+      <small>Versi 0.7 · NIWAN DOWNLOADER</small>
+    </footer>
+  </div>
+
+  <div class="tutorial-overlay" id="tutorial-modal" hidden>
+    <section class="tutorial-panel" role="dialog" aria-modal="true"
+      aria-labelledby="tutorial-title" aria-describedby="tutorial-description">
+      <div class="tutorial-header">
+        <div>
+          <p class="tutorial-eyebrow">BANTUAN CEPAT</p>
+          <h2 id="tutorial-title">Panduan NIWAN Downloader</h2>
+        </div>
+        <button class="tutorial-close" type="button" data-tutorial-close
+          aria-label="Tutup tutorial">×</button>
+      </div>
+
+      <p class="tutorial-description" id="tutorial-description">
+        Ikuti langkah singkat berikut untuk mengunduh media dengan cepat.
+      </p>
+
+      <div class="tutorial-steps">
+        <article class="tutorial-step">
+          <span>1</span>
+          <div>
+            <h3>Salin tautan media</h3>
+            <p>Salin tautan video publik dari TikTok, Instagram, Facebook, atau YouTube.</p>
+          </div>
+        </article>
+        <article class="tutorial-step">
+          <span>2</span>
+          <div>
+            <h3>Tempel tautan</h3>
+            <p>Tekan tombol Tempel atau tempelkan ke kolom input; sistem akan otomatis menyiapkan pilihan format.</p>
+          </div>
+        </article>
+        <article class="tutorial-step">
+          <span>3</span>
+          <div>
+            <h3>Pilih format unduhan</h3>
+            <p>Pilih Video Biasa, tentukan resolusi HD yang tersedia, atau unduh audionya sebagai MP3.</p>
+          </div>
+        </article>
+        <article class="tutorial-step">
+          <span>4</span>
+          <div>
+            <h3>Gunakan secara bijak</h3>
+            <p>Hormati hak cipta dan unduh hanya konten publik yang boleh kamu simpan.</p>
+          </div>
+        </article>
+      </div>
+
+      <div class="tutorial-notice">
+        <strong>Gunakan dengan aman dan bertanggung jawab</strong>
+        <p>Butuh bantuan lebih lanjut? Kunjungi halaman <a href="/panduan.html">Panduan</a> atau <a href="/kontak.html">Kontak</a>.</p>
+      </div>
+
+      <div class="tutorial-actions">
+        <button class="tutorial-skip" type="button" data-tutorial-close>Tutup</button>
+        <button class="tutorial-start" type="button" data-tutorial-close>
+          Mengerti
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <section class="privacy-consent" id="privacy-consent"
+    role="dialog" aria-labelledby="privacy-consent-title"
+    aria-describedby="privacy-consent-description" hidden>
+    <p class="privacy-consent-label">PENGATURAN PRIVASI</p>
+    <h2 id="privacy-consent-title">Pilihan Analitik NIWAN</h2>
+    <p id="privacy-consent-description">
+      NIWAN menggunakan Google Analytics 4 untuk memahami penggunaan situs dan meningkatkan layanan. Analitik hanya aktif jika kamu menyetujuinya.
+    </p>
+    <p>
+      Menolak analitik tidak memengaruhi fungsi unduhan. Pilihanmu dapat diubah kapan saja melalui Pengaturan Privasi.
+      <a href="/privasi.html">Baca Kebijakan Privasi</a>.
+    </p>
+    <div class="privacy-consent-actions">
+      <button type="button" id="privacy-consent-reject" class="privacy-consent-reject">Tolak analitik</button>
+      <button type="button" id="privacy-consent-accept" class="privacy-consent-accept">Terima analitik</button>
+    </div>
+  </section>
+
+  <script src="/app.js" defer></script>
+  <script src="/menu.js" defer></script>
+  <script src="/analytics.js" defer></script>
+</body>
+</html>
