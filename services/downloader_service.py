@@ -230,6 +230,18 @@ def resolve_shortlink(url, timeout=10, max_redirects=5):
     return current
 
 
+def _detect_js_runtimes():
+    """Deteksi runtime JS (deno/node) untuk pemecahan challenge YouTube yt-dlp."""
+    runtimes = {}
+    deno_path = shutil.which("deno")
+    if deno_path:
+        runtimes["deno"] = {"path": deno_path}
+    node_path = shutil.which("node")
+    if node_path:
+        runtimes["node"] = {"path": node_path}
+    return runtimes
+
+
 def _resolve_cookiefile(platform):
     """Cari file cookies.txt opsional per platform (tanpa menampilkan isinya)."""
     plat_key = (platform or "").strip().lower()
@@ -597,8 +609,9 @@ class DownloaderService:
                 }
                 if output_format == "video":
                     options["merge_output_format"] = "mp4"
-                if shutil.which("node"):
-                    options["js_runtimes"] = {"node": {}}
+                js_runtimes = _detect_js_runtimes()
+                if js_runtimes:
+                    options["js_runtimes"] = js_runtimes
                 cookiefile = _resolve_cookiefile(platform)
                 if cookiefile:
                     options["cookiefile"] = cookiefile
@@ -760,8 +773,9 @@ class DownloaderService:
             "nocheckcertificate": False,
             "enable_file_urls": False,
         }
-        if shutil.which("node"):
-            options["js_runtimes"] = {"node": {}}
+        js_runtimes = _detect_js_runtimes()
+        if js_runtimes:
+            options["js_runtimes"] = js_runtimes
         cookiefile = _resolve_cookiefile(platform)
         if cookiefile:
             options["cookiefile"] = cookiefile
