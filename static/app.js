@@ -8,6 +8,8 @@
     "instagr.am",
     "facebook.com",
     "fb.watch",
+    "fb.gg",
+    "fb.me",
     "youtube.com",
     "youtu.be"
   ];
@@ -88,13 +90,22 @@
     return hrs > 0 ? `${hrs}:${pad(mins)}:${pad(secs)}` : `${mins}:${pad(secs)}`;
   }
 
+  function extractFirstHttpUrl(value) {
+    const trimmed = String(value || "").trim();
+    if (!trimmed) return "";
+    const match = trimmed.match(/https?:\/\/[^\s<>"']+/i);
+    if (!match) return trimmed;
+    return match[0].replace(/[.,);!?'"]+$/, "");
+  }
+
   function validateSupportedUrl(value) {
-    if (!value) {
+    const cleaned = extractFirstHttpUrl(value);
+    if (!cleaned) {
       return { ok: false, reason: "empty" };
     }
     let parsed;
     try {
-      parsed = new URL(value);
+      parsed = new URL(cleaned);
     } catch {
       return { ok: false, reason: "format" };
     }
@@ -111,7 +122,7 @@
     if (!isSupported) {
       return { ok: false, reason: "unsupported" };
     }
-    return { ok: true, url: value };
+    return { ok: true, url: cleaned };
   }
 
   function resetQualitySelect(label = "Tidak tersedia") {
@@ -279,7 +290,7 @@
   }
 
   async function runAnalyze(url) {
-    const trimmed = (url || "").trim();
+    let trimmed = (url || "").trim();
     const validation = validateSupportedUrl(trimmed);
 
     if (!validation.ok) {
@@ -295,6 +306,11 @@
       }
       syncClearButton();
       return;
+    }
+
+    trimmed = validation.url;
+    if (input.value.trim() !== trimmed) {
+      input.value = trimmed;
     }
 
     if (trimmed === inFlightUrl) {
@@ -382,11 +398,16 @@
   async function triggerDownload(mode, buttonElement) {
     if (downloading) return;
 
-    const url = input.value.trim();
+    let url = input.value.trim();
     const validation = validateSupportedUrl(url);
     if (!validation.ok) {
       showStatus("Masukkan tautan valid dari TikTok, Instagram, Facebook, atau YouTube.", "error");
       return;
+    }
+
+    url = validation.url;
+    if (input.value.trim() !== url) {
+      input.value = url;
     }
 
     if (!lastAnalysis || lastAnalysis.url !== url) {

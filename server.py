@@ -64,9 +64,26 @@ PLATFORMS = {
     "instagr.am": "Instagram",
     "facebook.com": "Facebook",
     "fb.watch": "Facebook",
+    "fb.gg": "Facebook",
+    "fb.me": "Facebook",
     "youtube.com": "YouTube",
     "youtu.be": "YouTube",
 }
+
+
+def extract_first_http_url(text):
+    """Ekstrak URL http(s) pertama jika pengguna menempel teks tambahan bersama tautan."""
+    if not isinstance(text, str):
+        return ""
+    cleaned = text.strip()
+    if not cleaned:
+        return ""
+    if cleaned.lower().startswith(("http://", "https://")) and not any(ch.isspace() for ch in cleaned):
+        return cleaned
+    match = re.search(r"https?://[^\s<>\"']+", cleaned, flags=re.IGNORECASE)
+    if not match:
+        return cleaned
+    return match.group(0).rstrip(".,);!?'\"")
 
 
 def platform_for(host):
@@ -803,7 +820,7 @@ class Handler(SimpleHTTPRequestHandler):
             if self.path == "/api/download":
                 cleanup_downloads()
             payload = self.read_payload()
-            url = str(payload.get("url", "")).strip()
+            url = extract_first_http_url(str(payload.get("url", "")))
             parsed = validate_http_url(url)
             platform = platform_for(parsed.hostname)
 

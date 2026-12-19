@@ -22,6 +22,8 @@ SUPPORTED_DOMAINS = {
     "tiktok.com": "TikTok",
     "facebook.com": "Facebook",
     "fb.watch": "Facebook",
+    "fb.gg": "Facebook",
+    "fb.me": "Facebook",
     "youtube.com": "YouTube",
     "youtu.be": "YouTube",
 }
@@ -29,8 +31,12 @@ SUPPORTED_DOMAINS = {
 SHORTLINK_HOSTS = {
     "vt.tiktok.com",
     "vm.tiktok.com",
+    "lite.tiktok.com",
+    "t.tiktok.com",
     "youtu.be",
     "fb.watch",
+    "fb.gg",
+    "fb.me",
     "instagr.am",
 }
 
@@ -142,10 +148,16 @@ class _NiwanYdlLogger:
 
 def _is_shortlink_url(url):
     try:
-        host = (urlsplit(url).hostname or "").lower().rstrip(".")
+        parsed = urlsplit(url)
+        host = (parsed.hostname or "").lower().rstrip(".")
+        path = parsed.path or ""
     except ValueError:
         return False
-    return host in SHORTLINK_HOSTS
+    if host in SHORTLINK_HOSTS:
+        return True
+    if (host == "tiktok.com" or host.endswith(".tiktok.com")) and path.startswith("/t/"):
+        return True
+    return False
 
 
 def _safe_request_location(url, timeout=10, method="HEAD"):
