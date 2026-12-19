@@ -61,6 +61,7 @@ MEDIA_PREFIXES = ("video/", "audio/")
 PLATFORMS = {
     "tiktok.com": "TikTok",
     "instagram.com": "Instagram",
+    "instagr.am": "Instagram",
     "facebook.com": "Facebook",
     "fb.watch": "Facebook",
     "youtube.com": "YouTube",

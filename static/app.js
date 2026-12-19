@@ -5,6 +5,7 @@
   const SUPPORTED_DOMAINS = [
     "tiktok.com",
     "instagram.com",
+    "instagr.am",
     "facebook.com",
     "fb.watch",
     "youtube.com",

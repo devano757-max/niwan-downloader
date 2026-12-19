@@ -9,6 +9,7 @@ from services.downloader_service import (
     MediaDownloadError,
     MAX_DOWNLOAD_BYTES,
     identify_platform,
+    resolve_shortlink,
 )
 
 
@@ -35,8 +36,11 @@ class DownloaderServiceTests(unittest.TestCase):
     def test_recognizes_four_platforms(self):
         cases = {
             "https://www.instagram.com/reel/example/": "Instagram",
+            "https://instagr.am/p/example/": "Instagram",
             "https://vt.tiktok.com/example/": "TikTok",
+            "https://vm.tiktok.com/example/": "TikTok",
             "https://www.facebook.com/watch/example": "Facebook",
+            "https://fb.watch/example/": "Facebook",
             "https://youtu.be/example": "YouTube",
         }
 
@@ -209,6 +213,21 @@ class DownloaderServiceTests(unittest.TestCase):
         result = service.analyze("https://vt.tiktok.com/vid2/")
 
         self.assertEqual(result["available_qualities"], [720, 480])
+
+    def test_resolve_shortlink_expands_supported_redirect_only(self):
+        with patch(
+            "services.downloader_service._safe_request_location",
+            return_value=(302, "https://www.tiktok.com/@creator/video/1234567890"),
+        ):
+            resolved = resolve_shortlink("https://vt.tiktok.com/ZSsuhhcxE/")
+        self.assertEqual(resolved, "https://www.tiktok.com/@creator/video/1234567890")
+
+        with patch(
+            "services.downloader_service._safe_request_location",
+            return_value=(302, "http://127.0.0.1/internal"),
+        ):
+            blocked = resolve_shortlink("https://vt.tiktok.com/ZSsuhhcxE/")
+        self.assertEqual(blocked, "https://vt.tiktok.com/ZSsuhhcxE/")
 
 
 class FakeDownloadYoutubeDL(FakeYoutubeDL):

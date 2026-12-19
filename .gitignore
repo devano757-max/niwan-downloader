@@ -10,3 +10,4 @@ staging/
 .env
 .env.*
 *.log
+cookies/

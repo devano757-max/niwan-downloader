@@ -1,26 +1,40 @@
 """Layanan analisis metadata media untuk NIWAN Downloader."""
 
+import http.client
 import json
 import os
 import shutil
+import ssl
 import subprocess
 import tempfile
 import uuid
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 
 from networking.niwan_ytdlp import NiwanYoutubeDL
+from networking.safe_socket import create_public_connection
 from networking.url_policy import NetworkPolicyError, validate_http_url
 
 
 SUPPORTED_DOMAINS = {
     "instagram.com": "Instagram",
+    "instagr.am": "Instagram",
     "tiktok.com": "TikTok",
     "facebook.com": "Facebook",
     "fb.watch": "Facebook",
     "youtube.com": "YouTube",
     "youtu.be": "YouTube",
 }
+
+SHORTLINK_HOSTS = {
+    "vt.tiktok.com",
+    "vm.tiktok.com",
+    "youtu.be",
+    "fb.watch",
+    "instagr.am",
+}
+
+COOKIES_DIR = Path(__file__).resolve().parent.parent / "cookies"
 
 MAX_URL_LENGTH = 4096
 MAX_FORMATS = 30
@@ -92,6 +106,153 @@ def _effective_resolution(width, height):
     if w is not None and h is not None:
         return min(w, h)
     return h if h is not None else w
+
+
+class _NiwanYdlLogger:
+    """Menangkap pesan warning/error yt-dlp untuk log server tanpa membocorkannya ke UI."""
+
+    def __init__(self):
+        self.warnings = []
+        self.errors = []
+
+    def debug(self, msg):
+        pass
+
+    def info(self, msg):
+        pass
+
+    def warning(self, msg):
+        text = str(msg or "").strip()
+        if text and len(self.warnings) < 10:
+            self.warnings.append(text[:300])
+
+    def error(self, msg):
+        text = str(msg or "").strip()
+        if text and len(self.errors) < 10:
+            self.errors.append(text[:300])
+
+    def summary(self):
+        parts = []
+        if self.errors:
+            parts.append("errors=" + " | ".join(self.errors[-3:]))
+        if self.warnings:
+            parts.append("warnings=" + " | ".join(self.warnings[-2:]))
+        return "; ".join(parts)
+
+
+def _is_shortlink_url(url):
+    try:
+        host = (urlsplit(url).hostname or "").lower().rstrip(".")
+    except ValueError:
+        return False
+    return host in SHORTLINK_HOSTS
+
+
+def _safe_request_location(url, timeout=10, method="HEAD"):
+    """Kirim permintaan HTTP/HTTPS aman tanpa redirect otomatis untuk membaca header Location."""
+    parsed = validate_http_url(url)
+    scheme = parsed.scheme.lower()
+    host = parsed.hostname
+    port = parsed.port or (443 if scheme == "https" else 80)
+    target = parsed.path or "/"
+    if parsed.query:
+        target = f"{target}?{parsed.query}"
+
+    if scheme == "https":
+        conn = http.client.HTTPSConnection(
+            host, port, timeout=timeout, context=ssl.create_default_context()
+        )
+    else:
+        conn = http.client.HTTPConnection(host, port, timeout=timeout)
+
+    conn._create_connection = create_public_connection
+    try:
+        conn.request(
+            method,
+            target,
+            headers={
+                "User-Agent": (
+                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                    "AppleWebKit/537.36 (KHTML, like Gecko) "
+                    "Chrome/131.0.0.0 Safari/537.36"
+                ),
+                "Accept": "text/html,application/xhtml+xml,*/*;q=0.8",
+                "Connection": "close",
+            },
+        )
+        resp = conn.getresponse()
+        status = resp.status
+        location = resp.getheader("Location")
+        return status, location
+    finally:
+        conn.close()
+
+
+def resolve_shortlink(url, timeout=10, max_redirects=5):
+    """Expand shortlink platform secara aman (anti-SSRF) hingga ke URL platform tujuan."""
+    if not _is_shortlink_url(url):
+        return url
+
+    current = url
+    for _ in range(max_redirects):
+        try:
+            status, location = _safe_request_location(current, timeout=timeout, method="HEAD")
+            if status in (403, 405, 501) and not location:
+                status, location = _safe_request_location(current, timeout=timeout, method="GET")
+        except Exception as exc:
+            print(
+                f"[NIWAN] Shortlink resolve dilewati ({urlsplit(current).hostname}): "
+                f"{type(exc).__name__}: {exc}",
+                flush=True,
+            )
+            return current
+
+        if status not in (301, 302, 303, 307, 308) or not location:
+            break
+
+        next_url = urljoin(current, location.strip())
+        try:
+            validate_http_url(next_url)
+            identify_platform(next_url)
+        except (NetworkPolicyError, MediaAnalysisError):
+            # Jangan ikuti redirect keluar dari platform resmi yang didukung.
+            break
+
+        current = next_url
+        if not _is_shortlink_url(current):
+            break
+
+    if current != url:
+        print(
+            f"[NIWAN] Shortlink diperluas: {urlsplit(url).hostname} -> {urlsplit(current).hostname}",
+            flush=True,
+        )
+    return current
+
+
+def _resolve_cookiefile(platform):
+    """Cari file cookies.txt opsional per platform (tanpa menampilkan isinya)."""
+    plat_key = (platform or "").strip().lower()
+    candidates = []
+    if plat_key:
+        env_specific = os.environ.get(f"NIWAN_COOKIES_{plat_key.upper()}", "").strip()
+        if env_specific:
+            candidates.append(Path(env_specific))
+        candidates.append(COOKIES_DIR / f"{plat_key}.txt")
+
+    env_global = os.environ.get("NIWAN_COOKIES_FILE", "").strip()
+    if env_global:
+        candidates.append(Path(env_global))
+    candidates.append(COOKIES_DIR / "cookies.txt")
+
+    for candidate in candidates:
+        try:
+            if candidate.exists() and not candidate.is_symlink() and candidate.is_file():
+                if candidate.stat().st_size > 0:
+                    return str(candidate.resolve(strict=True))
+        except OSError:
+            continue
+    return None
 
 
 def _public_format_info(item):
@@ -326,6 +487,9 @@ class DownloaderService:
     ):
         """Unduh video sesuai kualitas sumber atau konversi audio menjadi MP3."""
         platform = identify_platform(url)
+        if self.ydl_factory is NiwanYoutubeDL and _is_shortlink_url(url):
+            url = resolve_shortlink(url, timeout=min(self.socket_timeout, 10))
+            platform = identify_platform(url)
 
         if output_format not in ("video", "mp3"):
             raise MediaDownloadError("Format keluaran tidak didukung.")
@@ -410,10 +574,12 @@ class DownloaderService:
                         f"best[height<={h}]/best[width<={h}]"
                     )
 
+                ydl_logger = _NiwanYdlLogger()
                 options = {
                     "quiet": True,
                     "no_warnings": True,
                     "noplaylist": True,
+                    "logger": ydl_logger,
                     "format": format_selector,
                     "format_sort": ["proto:https", "ext:mp4:m4a"],
                     "max_filesize": max_bytes,
@@ -433,6 +599,9 @@ class DownloaderService:
                     options["merge_output_format"] = "mp4"
                 if shutil.which("node"):
                     options["js_runtimes"] = {"node": {}}
+                cookiefile = _resolve_cookiefile(platform)
+                if cookiefile:
+                    options["cookiefile"] = cookiefile
 
                 ydl = self.ydl_factory(options)
                 try:
@@ -560,9 +729,11 @@ class DownloaderService:
         except MediaDownloadError:
             raise
         except Exception as exc:
+            raw_detail = ydl_logger.summary() if "ydl_logger" in locals() else ""
+            suffix = f" | {raw_detail}" if raw_detail else ""
             print(
                 f"[NIWAN] Download gagal ({platform}, format={output_format}, quality={quality}): "
-                f"{type(exc).__name__}: {exc}",
+                f"{type(exc).__name__}: {exc}{suffix}",
                 flush=True,
             )
             raise MediaDownloadError(
@@ -572,18 +743,28 @@ class DownloaderService:
 
     def analyze(self, url):
         platform = identify_platform(url)
+        if self.ydl_factory is NiwanYoutubeDL and _is_shortlink_url(url):
+            url = resolve_shortlink(url, timeout=min(self.socket_timeout, 10))
+            platform = identify_platform(url)
 
+        ydl_logger = _NiwanYdlLogger()
         options = {
             "quiet": True,
             "no_warnings": True,
             "noplaylist": True,
             "skip_download": True,
+            "logger": ydl_logger,
             "socket_timeout": self.socket_timeout,
-            "retries": 1,
-            "fragment_retries": 1,
+            "retries": 2,
+            "fragment_retries": 2,
             "nocheckcertificate": False,
             "enable_file_urls": False,
         }
+        if shutil.which("node"):
+            options["js_runtimes"] = {"node": {}}
+        cookiefile = _resolve_cookiefile(platform)
+        if cookiefile:
+            options["cookiefile"] = cookiefile
 
         ydl = self.ydl_factory(options)
 
@@ -646,8 +827,10 @@ class DownloaderService:
         except MediaAnalysisError:
             raise
         except Exception as exc:
+            raw_detail = ydl_logger.summary()
+            suffix = f" | {raw_detail}" if raw_detail else ""
             print(
-                f"[NIWAN] Analisis gagal ({platform}): {type(exc).__name__}: {exc}",
+                f"[NIWAN] Analisis gagal ({platform}): {type(exc).__name__}: {exc}{suffix}",
                 flush=True,
             )
             raise MediaAnalysisError(
