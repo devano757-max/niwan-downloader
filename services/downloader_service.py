@@ -254,6 +254,73 @@ def _detect_js_runtimes():
     return runtimes
 
 
+def _friendly_error_message(platform, raw_text, is_download=False):
+    """Ubah error mentah platform menjadi pesan ramah & spesifik tanpa membocorkan detail internal."""
+    low = (raw_text or "").lower()
+    if any(k in low for k in (
+        "not be comfortable for some audiences",
+        "confirm your age",
+        "age-restricted",
+        "age restricted",
+        "inappropriate for some users",
+    )):
+        return (
+            f"Konten {platform} ini dibatasi usia atau ditandai sensitif oleh platform "
+            "sehingga memerlukan login dan tidak dapat diunduh."
+        )
+    if any(k in low for k in (
+        "private video",
+        "account is private",
+        "log in for access",
+        "login required",
+        "empty media response",
+        "sign in to view",
+        "members-only",
+        "only available to",
+    )):
+        return (
+            f"Konten {platform} ini bersifat privat atau memerlukan login "
+            "sehingga tidak dapat diakses."
+        )
+    if any(k in low for k in (
+        "video unavailable",
+        "has been removed",
+        "has been deleted",
+        "does not exist",
+        "status code 404",
+        "http error 404",
+        "item doesn't exist",
+    )):
+        return f"Konten {platform} ini sudah dihapus atau tidak lagi tersedia."
+    if any(k in low for k in (
+        "not available in your country",
+        "geo-restricted",
+        "region",
+    )):
+        return f"Konten {platform} ini dibatasi wilayah (region-locked) oleh platform."
+    if any(k in low for k in (
+        "no video formats found",
+        "only images are available",
+        "unsupported url",
+    )):
+        return (
+            f"Tautan {platform} ini bukan video publik yang didukung "
+            "(kemungkinan kiriman foto/slideshow atau halaman profil)."
+        )
+    if any(k in low for k in ("drm", "copyright claim")):
+        return f"Konten {platform} ini dilindungi hak cipta atau DRM sehingga tidak dapat diunduh."
+
+    if is_download:
+        return (
+            "Media gagal diunduh. Konten mungkin tidak tersedia, "
+            "format tidak cocok, atau unduhan dibatasi platform."
+        )
+    return (
+        "Media tidak dapat dianalisis. Konten mungkin privat, "
+        "tidak tersedia, atau tidak didukung."
+    )
+
+
 def _resolve_cookiefile(platform):
     """Cari file cookies.txt opsional per platform (tanpa menampilkan isinya)."""
     plat_key = (platform or "").strip().lower()
@@ -762,8 +829,7 @@ class DownloaderService:
                 flush=True,
             )
             raise MediaDownloadError(
-                "Media gagal diunduh. Konten mungkin tidak tersedia, "
-                "format tidak cocok, atau unduhan dibatasi platform."
+                _friendly_error_message(platform, f"{exc} {raw_detail}", is_download=True)
             ) from exc
 
     def analyze(self, url):
@@ -860,8 +926,7 @@ class DownloaderService:
                 flush=True,
             )
             raise MediaAnalysisError(
-                "Media tidak dapat dianalisis. Konten mungkin privat, "
-                "tidak tersedia, atau tidak didukung."
+                _friendly_error_message(platform, f"{exc} {raw_detail}", is_download=False)
             ) from exc
         finally:
             close = getattr(ydl, "close", None)

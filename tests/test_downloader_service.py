@@ -229,6 +229,19 @@ class DownloaderServiceTests(unittest.TestCase):
             blocked = resolve_shortlink("https://vt.tiktok.com/ZSsuhhcxE/")
         self.assertEqual(blocked, "https://vt.tiktok.com/ZSsuhhcxE/")
 
+    def test_analyze_returns_specific_message_for_age_restricted_tiktok(self):
+        fake = FakeYoutubeDL(
+            error=RuntimeError(
+                "ERROR: [TikTok] 7720714877626600725: This post may not be comfortable "
+                "for some audiences. Log in for access."
+            )
+        )
+        service = DownloaderService(ydl_factory=lambda options: (setattr(fake, "options", options) or fake))
+        with self.assertRaises(MediaAnalysisError) as ctx:
+            service.analyze("https://www.tiktok.com/@user/video/7720714877626600725")
+        self.assertIn("dibatasi usia", str(ctx.exception).lower())
+        self.assertNotIn("7720714877626600725", str(ctx.exception))
+
 
 class FakeDownloadYoutubeDL(FakeYoutubeDL):
     def __init__(self, options=None, info=None, error=None,
